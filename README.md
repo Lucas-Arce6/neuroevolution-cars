@@ -168,7 +168,7 @@ python champion.py --set max_speed=360          # same brain, faster car: it cra
 | `web/` | The browser version (`main.py`) and its build with pygbag (`build.py`) |
 | `champions/` | Two saved champions: generation 29 (the overfitted one) and generation 17 |
 | `docs/` | Design document, stage plans and code tours (in Spanish) |
-| `tests/` | 283 tests with pytest |
+| `tests/` | 285 tests with pytest |
 
 ## Stack
 

@@ -24,10 +24,14 @@ python watch.py                  # tandas de 200 cerebros al azar
 python drive.py                  # manejás vos
 python drive.py --autopilot      # maneja el piloto automático de reglas
 python -m pytest -q              # tests
+python web/build.py --serve      # la demo web, en http://localhost:8000
 ```
 
-Cada vez que aparece un campeón nuevo, `train.py` lo guarda solo en `checkpoints/p01/campeon.npz`
-(con `--save` se elige otro archivo).
+La demo web es `train.py` en el navegador: está publicada en https://lucas-arce6.github.io/neuroevolution-cars/
+`web/build.py` la arma con pygbag (Python compilado a WebAssembly) y, en el repo público, GitHub
+la arma y la publica sola en cada push (`.github/workflows/demo.yml`). En el navegador hay un
+solo núcleo, así que el turbo va más lento que en la compu: cerca de la generación 10, unos 22 s
+por generación (en vivo, 46).
 
 Teclas de `train.py`: Espacio pausa; T prende o apaga el turbo (las generaciones corren
 enteras en varios núcleos, sin dibujarse); V muestra u oculta los rayos del primero; C, los
@@ -68,6 +72,7 @@ muestra u oculta los checkpoints; V, los rayos; P prende o apaga el piloto autom
 | `champion.py` | El programa de la etapa 5: el examen del campeón, solo en cualquier pista. |
 | `overfit.py` | Etapa 6: el sobreajuste medido. Examina a cada campeón nuevo en la pista que no vio. |
 | `record.py` | Etapa 6: graba los GIF del README con el mismo dibujo de los programas (necesita ffmpeg). |
+| `web/` | Etapa 6: la demo web (`main.py`) y cómo se arma con pygbag (`build.py`). |
 | `champions/` | Dos campeones guardados: el de la generación 29 (el sobreajustado) y el de la 17. |
 | `docs/` | El diseño, el plan y el tour de cada etapa, los experimentos (`experiments/`) y las imágenes (`media/`). |
 

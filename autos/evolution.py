@@ -15,7 +15,6 @@ Todo con NumPy y sin Pygame. Los cerebros nuevos siempre son arrays nuevos: nunc
 el lugar un cerebro que está corriendo (los de la tanda los usa race.py por referencia).
 """
 
-import multiprocessing
 from dataclasses import dataclass
 
 import numpy as np
@@ -182,6 +181,10 @@ class ParallelRaces:
         if self.workers == 1:
             return PendingRace([Finished(run_race(brains, self.cfg))])
         if self._pool is None:
+            # Se importa recién acá: en el navegador (la demo web) no hay procesos, y con
+            # workers=1 nunca se llega a esta línea.
+            import multiprocessing
+
             self._pool = multiprocessing.Pool(self.workers)
         groups = np.array_split(np.arange(len(brains)), self.workers)
         return PendingRace(

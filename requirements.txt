@@ -6,3 +6,4 @@ matplotlib==3.11.2
 # Para desarrollar: tests y formato.
 pytest==9.2.0
 ruff==0.17.6
+pygbag==0.9.3  # solo para armar la demo web (web/build.py)

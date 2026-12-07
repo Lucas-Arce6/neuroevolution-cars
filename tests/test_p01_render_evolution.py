@@ -32,7 +32,7 @@ from autos.render_evolution import (
     format_laps,
     notice_for,
 )
-from autos.render_race import BrainDiagram
+from autos.render_race import BrainDiagram, RaceRenderer
 from autos.track import Track
 
 CFG = Config()
@@ -195,3 +195,69 @@ def test_between_generations_the_notice_says_if_a_new_champion_was_saved():
     new = notice_for(hud_for(race, state=BETWEEN, generation=7, new_champion=True))
     assert same == ("Terminó la generación 7.", "Ya largan sus hijos.")
     assert new == ("Terminó la generación 7.", "Nuevo campeón: quedó guardado.")
+
+
+def pixels(surface: pygame.Surface) -> np.ndarray:
+    """(alto, ancho, 3): los colores de cada píxel, como números enteros."""
+    flat = np.frombuffer(pygame.image.tobytes(surface, "RGB"), dtype=np.uint8).astype(int)
+    return flat.reshape(surface.get_height(), surface.get_width(), 3)
+
+
+def ghost_pileups(renderer: RaceRenderer, cars) -> np.ndarray:
+    """(alto, ancho): dónde se pisan dos o más autos fuera de carrera."""
+    count = np.zeros((CFG.window_height, CFG.window_width), dtype=int)
+    screen = pygame.Rect(0, 0, CFG.window_width, CFG.window_height)
+    for i in np.flatnonzero(~cars.alive):
+        sprite = renderer.ghost_car.facing(cars.heading[i])
+        rect = sprite.get_rect(center=(cars.x[i], cars.y[i])).clip(screen)
+        count[rect.top : rect.bottom, rect.left : rect.right] += 1
+    return count >= 2
+
+
+def test_the_fast_track_drawing_looks_the_same_as_the_plain_one():
+    # El telón con los fantasmas pintados (EvolutionRenderer) contra dibujar todo en cada
+    # cuadro (RaceRenderer): a lo largo de una tanda con choques, con y sin checkpoints.
+    # La única diferencia permitida: donde dos fantasmas se pisan, el telón deja arriba al
+    # último que chocó, y RaceRenderer al de número más alto.
+    race = new_race()
+    fast_surface = pygame.Surface((CFG.window_width, CFG.window_height))
+    plain_surface = pygame.Surface((CFG.window_width, CFG.window_height))
+    fast = EvolutionRenderer(fast_surface, race.track, CFG)
+    plain = RaceRenderer(plain_surface, race.track, CFG)
+    compared = 0
+    for frame in range(240):
+        race.step()
+        gates = frame < 160  # a mitad de camino se apagan los checkpoints
+        args = (race.cars, race.leader, race.readings[race.leader], gates, True)
+        fast.draw_scene(*args)
+        plain.draw_scene(*args)
+        if frame % 40 == 39:
+            different = np.abs(pixels(fast_surface) - pixels(plain_surface)).max(axis=2) > 2
+            assert not (different & ~ghost_pileups(plain, race.cars)).any()
+            compared += 1
+    assert compared == 6 and (~race.cars.alive).sum() >= 10  # hubo choques: hubo fantasmas
+
+
+def test_a_new_race_starts_with_a_clean_backdrop():
+    surface = pygame.Surface((CFG.window_width, CFG.window_height))
+    first = new_race()
+    renderer = EvolutionRenderer(surface, first.track, CFG)
+    for _ in range(240):
+        first.step()
+        renderer.draw_scene(first.cars, first.leader, first.readings[first.leader])
+    assert renderer._painted.any()  # el telón tiene fantasmas de la primera tanda
+    second = new_race()
+    renderer.draw_scene(second.cars, second.leader, second.readings[second.leader])
+    assert not renderer._painted.any()  # la tanda nueva no los hereda
+
+
+def test_turbo_on_one_core_does_not_say_one_cores():
+    race = new_race()
+    assert notice_for(hud_for(race, state=TURBO, workers=1)) == (
+        "Turbo: entrena sin dibujar.",
+        "T para volver a mirar.",
+    )
+    assert (
+        notice_for(hud_for(race, state=TURBO, workers=6))[0]
+        == "Turbo: corre en 6 núcleos a la vez."
+    )

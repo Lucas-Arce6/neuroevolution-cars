@@ -25,7 +25,13 @@ from autos.render import (
     keys_top,
     thick_line,
 )
-from autos.render_race import BrainDiagram, RaceRenderer, draw_weight_legend
+from autos.render_race import (
+    BrainDiagram,
+    RaceRenderer,
+    draw_next_gate,
+    draw_rays,
+    draw_weight_legend,
+)
 from autos.track import Track
 
 # --- Medidas del panel ----------------------------------------------------------------------
@@ -88,27 +94,92 @@ def format_laps(laps: float) -> str:
 
 
 class EvolutionRenderer(RaceRenderer):
-    """Dibuja un cuadro: la pista con la generación en curso y el panel de la evolución."""
+    """Dibuja un cuadro: la pista con la generación en curso y el panel de la evolución.
 
-    def __init__(self, surface: pygame.Surface, track: Track, cfg: Config):
+    Dibuja la pista más rápido que RaceRenderer (en el navegador, la demo web, la pista era el
+    85% del tiempo de cada cuadro). La idea es la del escenógrafo: lo que no se mueve se pinta
+    una vez en el telón de fondo, y en cada cuadro solo se dibuja lo que se mueve.
+    - El fondo y los checkpoints van juntos en una sola lámina (antes eran dos, y la de los
+      checkpoints era transparente entera: mezclar colores en toda la pista es lo más caro).
+    - Un auto que quedó fuera ya no se mueve: se pinta su fantasma en el telón una sola vez,
+      en vez de volver a dibujar los 200 fantasmas en cada cuadro.
+    - Las láminas tienen el mismo formato de píxel que la pantalla, así copiarlas es copiar
+      memoria sin traducir cada píxel (convert).
+    El cuadro queda igual que con RaceRenderer: hay un test que lo compara.
+    """
+
+    def __init__(self, surface: pygame.Surface, track: Track, cfg: Config, keys=KEYS):
         super().__init__(surface, track, cfg)
+        self.keys = keys  # las teclas del pie del panel (la demo web no tiene Esc)
         width = cfg.panel_width - 2 * PAD
         self.diagram = BrainDiagram(cfg, width, DIAGRAM_HEIGHT)
         self.chart = ScoreChart(width, CHART_HEIGHT)
+        self.veil = make_turbo_veil(cfg)  # se hace una vez: es una lámina del tamaño de la pista
+        with_gates = self.background.copy()
+        with_gates.blit(self.gates_layer, (0, 0))
+        self.backdrops = {  # el telón vacío, con y sin checkpoints
+            True: with_gates.convert(surface),
+            False: self.background.convert(surface),
+        }
+        self._scene: pygame.Surface | None = None  # el telón de esta tanda, con sus fantasmas
+        self._scene_of = None  # de qué autos es ese telón (otra tanda = otro telón)
+        self._scene_gates = True
+        self._painted = np.zeros(0, dtype=bool)  # qué fantasmas ya están en el telón
+
+    def draw_scene(
+        self,
+        cars,
+        leader: int,
+        sensors: np.ndarray,
+        show_checkpoints: bool = True,
+        show_sensors: bool = True,
+    ) -> None:
+        """La pista con todos los autos y los rayos del primero, como RaceRenderer.draw_scene."""
+        if cars is not self._scene_of or show_checkpoints != self._scene_gates:
+            self._scene = self.backdrops[show_checkpoints].copy()
+            self._scene_of, self._scene_gates = cars, show_checkpoints
+            self._painted = np.zeros(len(cars.alive), dtype=bool)
+        # Los que quedaron fuera desde el cuadro anterior pasan al telón. El primero no: va
+        # arriba de todo, así que se dibuja aparte (y pasa al telón cuando deja de ser primero).
+        new = ~cars.alive & ~self._painted
+        new[leader] = False
+        for i in np.flatnonzero(new):
+            self._blit_car(self.ghost_car, cars, i, self._scene)
+        self._painted |= new
+
+        self.surface.blit(self._scene, (0, 0))
+        if show_checkpoints:
+            draw_next_gate(self.surface, self.track, cars, leader, self.cfg)
+        for i in np.flatnonzero(cars.alive):
+            if i != leader:
+                self._blit_car(self.field_car, cars, i)
+        if show_sensors and cars.alive[leader]:
+            draw_rays(self.surface, cars, leader, sensors, self.cfg, self.markers)
+        if cars.alive[leader]:
+            self._blit_car(self.leader_car, cars, leader)
+        elif not self._painted[leader]:
+            self._blit_car(self.ghost_car, cars, leader)
 
     def draw(self, cars, hud: EvolutionHud, show_checkpoints=True, show_sensors=True) -> None:
         self.draw_scene(cars, hud.leader, hud.sensors, show_checkpoints, show_sensors)
         if hud.state in (TURBO, LEAVING_TURBO):
-            draw_turbo_veil(self.surface, hud, self.cfg)
-        draw_evolution_panel(self.surface, hud, self.cfg, self.diagram, self.chart)
+            draw_turbo_veil(self.surface, hud, self.cfg, self.veil)
+        draw_evolution_panel(self.surface, hud, self.cfg, self.diagram, self.chart, self.keys)
 
 
-def draw_turbo_veil(surface: pygame.Surface, hud: EvolutionHud, cfg: Config) -> None:
+def make_turbo_veil(cfg: Config) -> pygame.Surface:
+    """La lámina semitransparente que tapa la pista en turbo."""
+    veil = pygame.Surface((cfg.window_width - cfg.panel_width, cfg.window_height), pygame.SRCALPHA)
+    veil.fill((*theme.PANEL, VEIL_ALPHA))
+    return veil
+
+
+def draw_turbo_veil(
+    surface: pygame.Surface, hud: EvolutionHud, cfg: Config, veil: pygame.Surface | None = None
+) -> None:
     """En turbo la pista queda tapada: la generación corre en otros núcleos, sin dibujarse."""
     width = cfg.window_width - cfg.panel_width
-    veil = pygame.Surface((width, cfg.window_height), pygame.SRCALPHA)
-    veil.fill((*theme.PANEL, VEIL_ALPHA))
-    surface.blit(veil, (0, 0))
+    surface.blit(veil or make_turbo_veil(cfg), (0, 0))
     center = width / 2, cfg.window_height / 2
     for text, size, ink, dy in (
         ("Entrenando sin dibujar", 28, theme.INK, -18),
@@ -248,6 +319,7 @@ def draw_evolution_panel(
     cfg: Config,
     diagram: BrainDiagram,
     chart: ScoreChart,
+    keys=KEYS,
 ) -> float:
     """El panel de la derecha durante la evolución. Devuelve dónde termina lo de arriba (para
     los tests: no tiene que pisar la lista de teclas)."""
@@ -315,17 +387,21 @@ def draw_evolution_panel(
     else:
         y = draw_weight_legend(surface, x, y)
 
-    draw_keys(surface, KEYS, x, cfg.window_height - PAD)
+    draw_keys(surface, keys, x, cfg.window_height - PAD)
     return y
 
 
 def notice_for(hud: EvolutionHud) -> tuple[str, str] | None:
     """El aviso de dos renglones abajo de la red, según lo que está pasando (o None)."""
     between = "Nuevo campeón: quedó guardado." if hud.new_champion else "Ya largan sus hijos."
+    if hud.workers > 1:
+        turbo = f"Turbo: corre en {hud.workers} núcleos a la vez."
+    else:  # un solo núcleo (la demo web: en el navegador no hay procesos)
+        turbo = "Turbo: entrena sin dibujar."
     return {
         PAUSED: ("En pausa.", "Espacio para seguir."),
         BETWEEN: (f"Terminó la generación {hud.generation}.", between),
-        TURBO: (f"Turbo: corre en {hud.workers} núcleos a la vez.", "T para volver a mirar."),
+        TURBO: (turbo, "T para volver a mirar."),
         LEAVING_TURBO: ("Turbo apagado: termina esta generación", "y después se ve en vivo."),
     }.get(hud.state)
 

@@ -7,6 +7,9 @@
 *Left: generation 1, 200 random brains. Right: generation 30 of the same run. Same track, same
 physics, same start. The only thing that changed is the 74 numbers inside each brain.*
 
+**[▶ Watch it learn in your browser](https://lucas-arce6.github.io/neuroevolution-cars/)**: the real Python code, running in
+WebAssembly. Nothing to install. Press T for turbo.
+
 *[Resumen en español más abajo](#resumen-en-español).*
 
 ## What it does
@@ -88,6 +91,29 @@ also be pressed wrong, and one bad mutation leaves a child braking. All the numb
 | The logic never imports Pygame (a test checks it) | It can train headless and in parallel; drawing is a separate layer |
 | The champion is saved as `.npz` without pickle, plus a JSON card with every setting | Loading a file can't run code, and the champion drives exactly as on the day it was saved |
 
+### The web demo: same code, a browser, one core
+
+The [web demo](https://lucas-arce6.github.io/neuroevolution-cars/) is `train.py` running in the browser with
+[pygbag](https://github.com/pygame-web/pygbag), which ships CPython and Pygame compiled to
+WebAssembly. Measured in Chromium on my desktop (Intel i7-8700), the simulation ran as fast as
+native Python, but drawing a frame took 22 ms: more than the 16 ms a frame gets at 60 fps, so
+the race ran in slow motion. I measured each part before changing anything: the track was 85%
+of the frame. Two changes brought drawing down to 3.3 ms, and a third keeps the race in real
+time on slower computers:
+
+- **Paint what doesn't move once.** The track, the checkpoints and the cars that are out of the
+  race become one backdrop, converted to the screen's pixel format. Each frame copies it and
+  draws only the cars still racing. A test checks the result matches the original renderer.
+- **Draw each label once.** The panel draws about 45 texts per frame and almost none change
+  between frames, so each rendered text is kept and reused.
+- **Two clocks.** The race always steps 1/60 s at a time. If a frame comes late, the race takes
+  two steps and the screen draws once, so it keeps real time on a slower computer and the
+  results don't change.
+
+There are no processes in a browser, so turbo runs on one core there. Around generation 10 a
+generation took about 22 s in turbo, against 46 s watching it live (45 s of race and a short
+pause).
+
 ## Run it
 
 Python 3.13.
@@ -106,6 +132,7 @@ python champion.py --track parque   # ... and on its own track
 python overfit.py --lang en     # reproduce the overfitting chart (3 to 6 minutes)
 python drive.py                 # drive it yourself with the arrow keys
 python -m pytest -q             # the tests
+python web/build.py --serve     # the web demo, on http://localhost:8000
 ```
 
 Every setting lives in one `Config` dataclass and can be changed from the command line:
@@ -138,14 +165,16 @@ python champion.py --set max_speed=360          # same brain, faster car: it cra
 | `autos/render*.py`, `autos/theme.py` | Everything that draws (Pygame) |
 | `train.py`, `champion.py`, `overfit.py`, `drive.py`, `watch.py` | The programs |
 | `record.py` | Renders the GIFs in this README with the same drawing code (needs ffmpeg) |
+| `web/` | The browser version (`main.py`) and its build with pygbag (`build.py`) |
 | `champions/` | Two saved champions: generation 29 (the overfitted one) and generation 17 |
 | `docs/` | Design document, stage plans and code tours (in Spanish) |
-| `tests/` | 262 tests with pytest |
+| `tests/` | 283 tests with pytest |
 
 ## Stack
 
-Python 3.13 · NumPy · Pygame · Matplotlib · pytest · ruff · GitHub Actions. No machine learning
-framework: the network and the genetic algorithm are written by hand, so you can see every number.
+Python 3.13 · NumPy · Pygame · Matplotlib · pytest · ruff · GitHub Actions · pygbag
+(WebAssembly) on GitHub Pages. No machine learning framework: the network and the genetic
+algorithm are written by hand, so you can see every number.
 
 ## How I built it
 
@@ -180,6 +209,11 @@ una pista que nunca vio choca a los 6.5 segundos, mientras que el de la generaci
 entera. Es sobreajuste: se aprendió su pista en vez de aprender a manejar. Un freno no ayudó:
 la población aprendió más lento.
 
+**Probalo sin instalar nada:** [la demo web](https://lucas-arce6.github.io/neuroevolution-cars/) es el mismo código de Python corriendo
+en el navegador (WebAssembly). Para que no fuera en cámara lenta, medí cuánto tardaba cada
+parte del dibujo y pinté una sola vez lo que no se mueve: dibujar cada cuadro pasó de 22 a
+3,3 ms.
+
 **Cómo correrlo.** Los mismos comandos de [Run it](#run-it). Las teclas, los archivos y todas
 las perillas, en castellano: [`docs/guia.md`](docs/guia.md). La interfaz, los comentarios del
 código y los documentos de `docs/` también están en castellano.
@@ -190,4 +224,5 @@ código con tests, y un agente revisor independiente revisó cada etapa.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled font, Barlow (`autos/fonts/`), is by The Barlow Project
+Authors under the [SIL Open Font License 1.1](autos/fonts/OFL.txt).

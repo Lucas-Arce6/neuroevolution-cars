@@ -85,3 +85,29 @@ cada GIF sale del mismo dibujo del programa, no de un editor de video.
   cómo correrlo, la estructura, el stack, cómo lo construí y un resumen en castellano.
 - **Regla:** cada número sale de un programa del repo (`train.py`, `overfit.py`, los
   experimentos). Si cambia el código, se corren de nuevo y se actualiza el README.
+
+## 8. La demo web (`web/main.py`, `web/build.py`)
+- **Qué hace:** la ventana de `train.py`, en el navegador. pygbag trae Python y Pygame
+  compilados a WebAssembly (el "idioma" que entienden los navegadores), así que corre el mismo
+  código, sin reescribirlo. Lo que cambia: un solo núcleo (no hay procesos), no guarda archivos
+  y no hay tecla Esc.
+- **Recibe → devuelve:** las teclas (Espacio, T, V, C) → un cuadro por vez en el navegador. En
+  la consola del navegador (F12) escribe cada 5 segundos a qué velocidad va la carrera.
+- **El problema que tuvo:** el dibujo tardaba 22 ms por cuadro y un cuadro tiene 16 ms (a 60
+  por segundo): la carrera iba en cámara lenta. Antes de tocar nada se midió cada parte: la
+  pista era el 85%. Dos arreglos bajaron el dibujo a 3,3 ms (medido en Chromium, en la compu
+  de Lucas) y un tercero hace que la carrera no se atrase en una compu más lenta:
+  - **El telón** (`EvolutionRenderer`): lo que no se mueve (pista, checkpoints y los autos que
+    quedaron fuera) se pinta una vez en el fondo, como el decorado de un teatro. En cada cuadro
+    solo se dibujan los autos que corren. Un test compara el cuadro con el del dibujo de antes.
+  - **El sello** (`theme.Font`): cada texto del panel se dibuja una vez y se estampa las veces
+    que haga falta.
+  - **Dos relojes** (`SimClock`): la carrera siempre avanza de a 1/60 s. Si un cuadro se
+    atrasó, se dan dos pasos y se dibuja una vez, como el relator que resume dos jugadas para no
+    quedarse atrás. La carrera da exactamente lo mismo.
+- **Perillas:** `MAX_STEPS` (cuántos pasos puede ponerse al día por cuadro) y `TURBO_REDRAW`
+  (en turbo, cada cuánto se redibuja).
+- **Síntomas si anda mal:** en la consola, "carrera al 60%" → la compu no llega ni con dos
+  pasos por cuadro: subir `MAX_STEPS` o bajar `n_cars`. La página no arranca → F12 y mirar el
+  error en rojo (lo más común: un import de algo que no existe en el navegador).
+

@@ -138,15 +138,16 @@ class RaceRenderer:
         self.surface.blit(self.background, (0, 0))
         if show_checkpoints:
             self.surface.blit(self.gates_layer, (0, 0))
-            draw_next_gate(self.surface, self.track, cars, leader, self.cfg)
 
-        # Primero los que quedaron fuera (fantasmas), después los que corren y arriba de todo
-        # el primero, con sus rayos.
+        # Primero los que quedaron fuera (fantasmas), después el próximo checkpoint del primero,
+        # los que corren y arriba de todo el primero, con sus rayos.
         out = np.flatnonzero(~cars.alive)
         racing = np.flatnonzero(cars.alive)
         for i in out:
             if i != leader:
                 self._blit_car(self.ghost_car, cars, i)
+        if show_checkpoints:
+            draw_next_gate(self.surface, self.track, cars, leader, self.cfg)
         for i in racing:
             if i != leader:
                 self._blit_car(self.field_car, cars, i)
@@ -155,9 +156,12 @@ class RaceRenderer:
         leader_sprite = self.leader_car if cars.alive[leader] else self.ghost_car
         self._blit_car(leader_sprite, cars, leader)
 
-    def _blit_car(self, sprites: CarSprites, cars: Cars, i: int) -> None:
+    def _blit_car(
+        self, sprites: CarSprites, cars: Cars, i: int, onto: pygame.Surface | None = None
+    ) -> None:
         sprite = sprites.facing(cars.heading[i])
-        self.surface.blit(sprite, sprite.get_rect(center=(cars.x[i], cars.y[i])))
+        target = self.surface if onto is None else onto
+        target.blit(sprite, sprite.get_rect(center=(cars.x[i], cars.y[i])))
 
 
 # --- La red en vivo -----------------------------------------------------------------------

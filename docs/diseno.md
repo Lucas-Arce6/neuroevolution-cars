@@ -86,8 +86,10 @@ de todo; este va por otro lado.
 | Mejor auto | `#257de0` | auto líder, su línea en el gráfico y el checkpoint que sigue |
 | Promedio | `#8a9399` | serie secundaria del gráfico |
 
-- **Tipografía:** Bahnschrift (la DIN de los carteles de ruta, viene con Windows) para todo, con
-  respaldo a la fuente de Pygame si no está. Jerarquía por tamaño, no por colores.
+- **Tipografía:** Barlow Medium (de la familia de los carteles de ruta, licencia libre OFL),
+  incluida en `autos/fonts/` para que se vea igual en cualquier compu. Reemplazó a Bahnschrift,
+  que solo viene con Windows; `theme.Font` le da el mismo renglón. Jerarquía por tamaño, no
+  por colores.
 - **Layout:** pista a la izquierda, panel de 340 px a la derecha, texto alineado a la izquierda.
 - **Lo llamativo es la pista** (pianitos, largada a cuadros, franjas de pasto). El panel es
   sobrio: sin mayúsculas sostenidas, sin separadores con puntos, sin numeritos decorativos.

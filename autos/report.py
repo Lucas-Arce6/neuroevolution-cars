@@ -88,13 +88,18 @@ INK, SOFT, RULE, PANEL = (_hex(c) for c in (theme.INK, theme.INK_SOFT, theme.RUL
 
 
 def _pyplot():
-    """matplotlib sin ventana (solo dibuja en el archivo), con la tipografía del panel."""
+    """matplotlib sin ventana (solo dibuja en el archivo), con la tipografía del panel (Barlow)."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib import font_manager
 
-    plt.rcParams["font.family"] = ["Bahnschrift", "DejaVu Sans"]
+    font_manager.fontManager.addfont(str(theme.FONT_FILE))  # la de autos/fonts, no una de la compu
+    # Solo viene el peso Medium: todo el texto lo pide (si no, matplotlib avisa por cada título).
+    plt.rcParams["font.family"] = "Barlow"
+    for key in ("font.weight", "axes.titleweight", "axes.labelweight", "figure.titleweight"):
+        plt.rcParams[key] = "medium"
     return plt
 
 
@@ -271,16 +276,19 @@ def save_overfit_chart(exams: list, path: Path, cfg, lang: str = "es") -> None:
     bottom.set_ylim(0, math.ceil(max(e.away.laps for e in exams)) + 0.5)
     bottom.set_xlim(1, last)
     bottom.set_xlabel(text["champion_generation"], color=SOFT)
-    fig.suptitle(text["overfit_title"], x=0.02, y=0.975, ha="left", color=INK, fontsize=14)
+    # Título y subtítulo como texto suelto, ubicados por su renglón (va="baseline"): así no
+    # dependen de cuánto aire deja arriba la fuente, y tight_layout no les reserva lugar doble.
+    fig.text(0.02, 0.948, text["overfit_title"], ha="left", va="baseline", color=INK, fontsize=14)
     fig.text(
         0.02,
-        0.935,
+        0.917,
         text["overfit_subtitle"].format(seed=cfg.seed, seconds=cfg.race_seconds),
         ha="left",
+        va="baseline",
         color=SOFT,
         fontsize=10,
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.tight_layout(rect=(0, 0, 1, 0.895))
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, facecolor=PANEL)
     plt.close(fig)

@@ -3,6 +3,8 @@
 Todos los colores salen de acá; ningún otro archivo escribe un color a mano.
 """
 
+from pathlib import Path
+
 import pygame
 
 # --- Escena --------------------------------------------------------------------------------
@@ -46,23 +48,85 @@ NEGATIVE = (0xC8, 0x66, 0x1A)
 NODE_RING = (0x8A, 0x93, 0x99)  # borde de las neuronas: se ven aunque estén apagadas
 
 # --- Tipografía ----------------------------------------------------------------------------
-# Bahnschrift es la DIN de los carteles de ruta y viene con Windows. Si no está (Linux, Mac o
-# la versión web), Pygame usa su fuente por defecto.
-FONT_NAME = "bahnschrift"
-_fonts: dict[tuple[int, bool], pygame.font.Font] = {}
+# Barlow (licencia libre OFL, en autos/fonts/ con su licencia): una tipografía de carteles de
+# ruta, como la DIN. Viene con el proyecto, así se ve igual en Windows, Mac, Linux y la web.
+# Reemplazó a Bahnschrift (la DIN de Windows), que en las otras compus no existe.
+FONT_FILE = Path(__file__).parent / "fonts" / "Barlow-Medium.ttf"
+TEXT_MEMORY = 512  # cuántos textos ya dibujados recuerda cada tamaño de letra (ver Font.render)
+_fonts: dict[int, "Font"] = {}
 
 
-def font(size: int, bold: bool = False) -> pygame.font.Font:
+class Font:
+    """Barlow con el renglón de Bahnschrift, para que el panel quede igual que siempre.
+
+    Las dos tienen las letras del mismo alto y del mismo ancho, pero Barlow deja más aire
+    arriba de las mayúsculas: su renglón mide 1.2 veces el tamaño, y el de Bahnschrift, 1. Todo
+    el panel está medido con ese renglón de 1, así que acá se le recorta el aire de más. Es como
+    recortar el margen de arriba de una foto: la persona queda igual, solo ocupa menos lugar.
+    Si una letra usa ese aire (la tilde de una Á mayúscula), ahí no se recorta.
+
+    Tiene lo que usa el dibujo de una fuente de Pygame: render, size, get_height y get_ascent.
+
+    Además recuerda los textos que ya dibujó (como un sello: se hace una vez y se estampa las
+    veces que haga falta). El panel escribe unos 45 textos por cuadro y casi todos se repiten
+    de un cuadro al otro ("En carrera", "de 200", los números que no cambiaron); dibujar letras
+    es lo más caro del panel, y en el navegador (la demo web) cuesta el triple.
+    """
+
+    def __init__(self, size: int):
+        self._font = pygame.font.Font(str(FONT_FILE), size)
+        self._extra = max(0, self._font.get_height() - size)  # el aire que sobra arriba
+        self._ascent = self._font.get_ascent() - self._extra  # lo que queda arriba de la base
+        self._images: dict[tuple, pygame.Surface] = {}  # los textos ya dibujados
+
+    def _cut(self, text: str) -> int:
+        """Cuántos píxeles de arriba se recortan para este texto."""
+        tallest = max((m[3] for m in self._font.metrics(text) or [] if m), default=0)
+        if tallest <= self._ascent:
+            return self._extra
+        return max(0, self._font.get_ascent() - tallest)  # deja lugar para la tilde
+
+    def render(self, text: str, antialias: bool, color, background=None) -> pygame.Surface:
+        """El texto dibujado. Si ya se dibujó igual, devuelve el de antes: no hay que modificarlo
+        (pintarlo o hacerlo transparente lo cambiaría en todos los lugares donde aparece).
+        """
+        key = (text, antialias, tuple(color), None if background is None else tuple(background))
+        image = self._images.get(key)
+        if image is None:
+            if len(self._images) >= TEXT_MEMORY:  # muchos números distintos: se empieza de nuevo
+                self._images.clear()
+            image = self._images[key] = self._draw(text, antialias, color, background)
+        return image
+
+    def _draw(self, text: str, antialias: bool, color, background) -> pygame.Surface:
+        image = self._font.render(text, antialias, color, background)
+        cut = self._cut(text)
+        if cut == 0 or image.get_width() == 0:
+            return image
+        return image.subsurface((0, cut, image.get_width(), image.get_height() - cut)).copy()
+
+    def size(self, text: str) -> tuple[int, int]:
+        width, height = self._font.size(text)
+        return width, height - self._cut(text)
+
+    def get_height(self) -> int:
+        return self._font.get_height() - self._extra
+
+    def get_ascent(self) -> int:
+        """Cuánto hay de la parte de arriba del renglón a la línea de base (donde se apoyan)."""
+        return self._ascent
+
+
+def font(size: int) -> Font:
     """La fuente del panel en un tamaño. Se carga una sola vez por tamaño.
 
     Cuando Pygame se cierra (pygame.quit), las fuentes cargadas quedan inservibles y usarlas
     cuelga el programa. Por eso, al cargar la primera, se le pide a Pygame que vacíe la
     lista cuando se cierre: la próxima vez se cargan de nuevo.
     """
-    key = (size, bold)
-    if key not in _fonts:
+    if size not in _fonts:
         if not _fonts:
             pygame.register_quit(_fonts.clear)
         pygame.font.init()
-        _fonts[key] = pygame.font.SysFont(FONT_NAME, size, bold=bold)
-    return _fonts[key]
+        _fonts[size] = Font(size)
+    return _fonts[size]

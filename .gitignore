@@ -11,3 +11,4 @@ runs/
 
 # El video del entrenamiento es para LinkedIn: pesa y GitHub no lo muestra en el README.
 docs/media/*.mp4
+build/

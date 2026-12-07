@@ -1,0 +1,11 @@
+[project]
+name = "neuroevolution-cars"
+version = "1.0.0"
+description = "200 cars learn to drive with a tiny neural network and a genetic algorithm, in NumPy."
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

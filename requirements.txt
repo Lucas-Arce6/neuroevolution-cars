@@ -1,0 +1,8 @@
+# Versiones fijas: las mismas con las que se entrenó y se midió todo (Python 3.13).
+numpy==2.5.5
+pygame==2.6.1
+matplotlib==3.11.2
+
+# Para desarrollar: tests y formato.
+pytest==9.2.0
+ruff==0.17.6

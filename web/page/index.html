@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>200 cars learn to drive, by Lucas Arce</title>
+  <meta name="description" content="Watch 200 cars learn to drive in your browser, with a tiny neural network and a genetic algorithm written from scratch in NumPy. By Lucas Arce.">
+  <meta name="author" content="Lucas Arce">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://lucas-arce6.github.io/neuroevolution-cars/">
+  <meta property="og:title" content="200 cars learn to drive">
+  <meta property="og:description" content="A tiny neural network and a genetic algorithm, written from scratch in NumPy. Watch them learn in your browser. By Lucas Arce.">
+  <meta property="og:image" content="https://lucas-arce6.github.io/neuroevolution-cars/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%235a7a48'/%3E%3Crect x='5' y='2' width='6' height='12' rx='2' fill='%23f5c518'/%3E%3Crect x='6' y='5' width='4' height='2' fill='%231e2a36'/%3E%3C/svg%3E">
+  <link rel="preload" href="Barlow-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="page.css">
+  <script src="page.js" defer></script>
+</head>
+<body data-play="play/index.html" data-panel-height="640">
+  <!-- La página que rodea la demo. El texto está en inglés (es lo que ven los buscadores y las
+       vistas previas) y data-es tiene la versión en castellano, que pone page.js. -->
+  <header class="top">
+    <div>
+      <h1 data-es="200 autos aprenden a manejar">200 cars learn to drive</h1>
+      <p class="lead" data-es="Cada auto tiene de cerebro una red neuronal chiquita. Los que llegan más lejos tienen hijos y, generación tras generación, aprenden la pista. Hecho desde cero en NumPy.">Each car has a tiny neural network for a brain. The ones that get furthest have children and, generation after generation, they learn the track. Built from scratch in NumPy.</p>
+    </div>
+    <nav class="links" aria-label="Links">
+      <p class="by">Lucas Arce</p>
+      <a href="https://github.com/Lucas-Arce6/neuroevolution-cars" data-es="El código en GitHub">Code on GitHub</a>
+      <a href="https://www.linkedin.com/in/arce-lucas">LinkedIn</a>
+      <button type="button" class="lang" id="lang" lang="es">En español</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="stage" id="stage">
+      <iframe id="demo" title="The race, running live" data-es-title="La carrera, en vivo"></iframe>
+      <p class="loading" id="loading" role="status" data-es="Cargando Python en tu navegador. Tarda unos 15 segundos.">Loading Python in your browser. It takes about 15 seconds.</p>
+    </div>
+
+    <div class="under">
+      <ul class="legend">
+        <li><span class="car" style="--paint: #f5c518"></span><span data-es="Ya entrenado: el campeón de la generación 17 de una corrida anterior. No compite, muestra adónde van a llegar los demás.">Already trained: the champion of generation 17 of an earlier run. It doesn't compete, it shows where the others are heading.</span></li>
+        <li><span class="car" style="--paint: #257de0"></span><span data-es="El que va primero en esta generación, con sus cinco sensores.">The leader of this generation, with its five sensors.</span></li>
+        <li><span class="car" style="--paint: #a9b1b7"></span><span data-es="Los demás. Los transparentes ya quedaron afuera.">The rest. The faded ones are out.</span></li>
+      </ul>
+      <div class="controls" role="group" aria-label="Controls" data-es-aria="Controles">
+        <button type="button" data-action="t"><kbd>T</kbd><span data-es="Turbo: entrenar sin dibujar">Turbo: train without drawing</span></button>
+        <button type="button" data-action="s"><kbd data-es="Espacio">Space</kbd><span data-es="Pausar o seguir">Pause or go on</span></button>
+        <button type="button" data-action="v"><kbd>V</kbd><span data-es="Sensores">Sensors</span></button>
+      </div>
+    </div>
+    <canvas class="panel" id="panel" role="img" aria-label="The numbers of this generation and the leader's network, live" data-es-aria="Los números de esta generación y la red del que va primero, en vivo"></canvas>
+
+    <section class="notes">
+      <h2 data-es="Qué medí">What I measured</h2>
+      <div>
+        <p data-es="En la generación 1 ningún auto completa una vuelta. En la 20, la completan 155 de 200.">In generation 1 no car completes a lap. By generation 20, 155 of 200 do.</p>
+        <p data-es="Después apareció lo más interesante: un campeón más rápido resultó peor piloto. El de la generación 29 le gana al de la 17 en su pista, pero en una que nunca vio choca a los 6,5 segundos, y el de la 17 la recorre entera. Se había aprendido la pista de memoria (sobreajuste), y nada en la curva de entrenamiento lo avisaba.">Then came the interesting part: a faster champion turned out to be a worse driver. The one from generation 29 beats the one from generation 17 on its own track, but on a track it never saw it crashes after 6.5 seconds, while the older one drives the whole run. It had memorized its track (overfitting), and nothing in the training curve gave it away.</p>
+      </div>
+      <h2 data-es="Cómo está hecho">How it's made</h2>
+      <div>
+        <p data-es="La red y el algoritmo genético son NumPy puro, sin librerías de machine learning. Esta página corre el mismo código de Python que mi compu, en WebAssembly. El README cuenta cada decisión, con su porqué.">The network and the genetic algorithm are plain NumPy, with no machine learning library. This page runs the same Python code as my computer, in WebAssembly. The README explains each decision and why I made it.</p>
+        <p data-es="Lo construí con Claude Code como compañero de programación: yo definí el objetivo y el diseño, tomé las decisiones y leí los resultados; Claude Code escribió el código, con tests.">I built it with Claude Code as my pair programmer: I set the goal and the design, made the decisions and read the results; Claude Code wrote the code, test first.</p>
+      </div>
+      <h2 data-es="Mis otros proyectos">My other projects</h2>
+      <ul>
+        <li><a href="https://lucas-arce6.github.io/rl-vs-evolution-cars/">RL vs evolution cars</a> <span data-es="El mismo auto, aprendiendo por premios.">The same car, learning by reward.</span></li>
+        <li><a href="https://lucas-arce6.github.io/digit-lens/">digit-lens</a> <span data-es="Dibujá un número y mirá lo que ve la red.">Draw a digit and see what the network sees.</span></li>
+        <li><a href="https://lucas-arce6.github.io/quixote-gpt/">quixote-gpt</a> <span data-es="Un GPT chiquito que aprendió a escribir con el Quijote.">A small GPT that learned to write from Don Quixote.</span></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

@@ -12,6 +12,7 @@ En Git Bash, con el entorno activado:
     python proyectos/p01_autos/train.py --headless               # 30 generaciones sin ventana
     python proyectos/p01_autos/train.py --set mutation_rate=0.3  # tocar perillas
     python proyectos/p01_autos/train.py --skip 10                # entrenar 10 y después mirar
+    python proyectos/p01_autos/train.py --lang en                # la ventana en inglés
 
 Sin ventana imprime una línea por generación y guarda la tabla y el gráfico en runs/p01/.
 Con o sin ventana, cada vez que aparece un campeón nuevo (el mejor cerebro hasta ahora) lo
@@ -31,7 +32,7 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")  # sin el saludo de Pyg
 
 import pygame
 
-from autos import report
+from autos import lang, report
 from autos.config import Config
 from autos.evolution import Evolution, GenerationStats, ParallelRaces, PendingRace
 from autos.race import Race, RaceResult
@@ -264,7 +265,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="dónde guardar el campeón (cada vez que aparece uno nuevo)",
     )
     parser.add_argument(
-        "--lang", choices=report.LANGUAGES, default="es", help="idioma del gráfico (es o en)"
+        "--lang", choices=report.LANGUAGES, default="es", help="idioma de la ventana y del gráfico"
     )
     parser.add_argument("--screenshot", type=Path, help="guardar una captura en este PNG y salir")
     parser.add_argument(
@@ -285,6 +286,7 @@ def main(argv: list[str] | None = None) -> None:
         train_headless(track, cfg, args.out, args.save, args.lang)
         return
 
+    lang.use(args.lang)
     pygame.init()
     if args.screenshot:
         save_screenshot(track, cfg, args.screenshot, args.skip, args.seconds)

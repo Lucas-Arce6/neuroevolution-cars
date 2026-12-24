@@ -14,6 +14,7 @@ from autos import theme
 from autos.brain import PEDAL, STEER, n_inputs
 from autos.car import Cars
 from autos.config import Config
+from autos.lang import tr
 from autos.render import (
     PAD,
     CarSprites,
@@ -93,14 +94,14 @@ def format_progress(checkpoints: int, per_lap: int) -> str:
 def format_steer(steer: float) -> str:
     """-0.42 -> "izq. 0.42"; 0.42 -> "der. 0.42". Así no hay que acordarse del signo."""
     if abs(steer) < 0.005:
-        return "recto"
-    return f"{'der.' if steer > 0 else 'izq.'} {abs(steer):.2f}"
+        return tr("recto")
+    return tr("der. {v}" if steer > 0 else "izq. {v}", v=f"{abs(steer):.2f}")
 
 
 def format_pedal(pedal: float) -> str:
     """0.71 -> "71%". Negativo (con tanh) es freno: -0.4 -> "frena 40%"."""
     if pedal < 0:
-        return f"frena {-pedal:.0%}"
+        return tr("frena {v}", v=f"{-pedal:.0%}")
     return f"{pedal:.0%}"
 
 
@@ -200,10 +201,11 @@ class BrainDiagram:
         small = theme.font(14)
 
         # Columnas: rótulo y número de cada entrada, entradas, asesores, salidas y su texto.
-        self.label_right = small.size("+90°")[0] + 2
+        self.label_right = max(small.size(t)[0] for t in ("+90°", tr("vel."))) + 2
         self.value_right = self.label_right + 8 + small.size("0.00")[0]
         self.x_in = self.value_right + 14
-        widest_out = max(theme.font(OUTPUT_SIZE).size(t)[0] for t in ("izq. 0.00", "frena 100%"))
+        longest = (tr("izq. {v}", v="0.00"), tr("der. {v}", v="0.00"), tr("frena {v}", v="100%"))
+        widest_out = max(theme.font(OUTPUT_SIZE).size(t)[0] for t in longest)
         self.x_out = width - widest_out - NODE_RADIUS - OUTPUT_GAP
         self.x_hidden = (self.x_in + self.x_out) / 2
 
@@ -221,7 +223,7 @@ class BrainDiagram:
         self.input_labels = [
             f"{math.degrees(a):+.0f}°".replace("+0°", "0°") for a in ray_angles(cfg)
         ]
-        self.input_labels.append("vel.")
+        self.input_labels.append(tr("vel."))
 
         self._edges_for: tuple | None = None
         self._edges: pygame.Surface | None = None
@@ -279,7 +281,7 @@ class BrainDiagram:
             ("opina", self.x_hidden),
             ("decide", self.x_out),
         ):
-            label = small.render(text, True, theme.INK_SOFT, theme.PANEL)
+            label = small.render(tr(text), True, theme.INK_SOFT, theme.PANEL)
             surface.blit(label, label.get_rect(midtop=(round(x + column), round(y))))
 
         surface.blit(self.edges(hud.hidden_w, hud.output_w), (x, y))
@@ -310,7 +312,7 @@ class BrainDiagram:
         )
         for row_y, (name, value) in zip(self.y_out, texts, strict=True):
             left = round(x + self.x_out + NODE_RADIUS + OUTPUT_GAP)
-            name_img = small.render(name, True, theme.INK_SOFT, theme.PANEL)
+            name_img = small.render(tr(name), True, theme.INK_SOFT, theme.PANEL)
             value_img = theme.font(OUTPUT_SIZE).render(value, True, theme.INK, theme.PANEL)
             block = name_img.get_height() + value_img.get_height()
             top = round(y + row_y - block / 2)
@@ -399,10 +401,10 @@ def draw_weight_legend(surface: pygame.Surface, x: float, y: float) -> float:
     for color, word in ((theme.POSITIVE, "suma"), (theme.NEGATIVE, "resta")):
         thick_line(surface, color, (x, middle), (x + LEGEND_SWATCH, middle), 3.0)
         x += LEGEND_SWATCH + 6
-        label = small.render(word, True, theme.INK_SOFT, theme.PANEL)
+        label = small.render(tr(word), True, theme.INK_SOFT, theme.PANEL)
         surface.blit(label, (x, y))
         x += label.get_width() + 16
-    label = small.render("más gruesa, más pesa", True, theme.INK_SOFT, theme.PANEL)
+    label = small.render(tr("más gruesa, más pesa"), True, theme.INK_SOFT, theme.PANEL)
     surface.blit(label, (x, y))
     return y + height
 

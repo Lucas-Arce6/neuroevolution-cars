@@ -1,0 +1,335 @@
+/* La página que rodea la demo: la misma hoja de tiempos del panel, extendida a toda la página.
+   El fondo es el color del panel (theme.PANEL), así la carrera es lo único con color. */
+@font-face {
+  font-family: "Barlow";
+  src: url("Barlow-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --panel: #eceff1;
+  --ink: #1f2428;
+  --soft: #545d64;
+  --rule: #cdd3d8;
+  --grass: #5a7a48;
+  --link: #14539c;
+  --stage: min(100%, 1280px, max(720px, (100vh - 190px) * 1.6)); /* entra entera en la pantalla */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 40px) 56px;
+  max-width: 1360px;
+  background: var(--panel);
+  color: var(--ink);
+  font: 500 17px/1.5 "Barlow", "Bahnschrift", "Segoe UI", sans-serif;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.top,
+main {
+  width: var(--stage);
+  margin: 0 auto;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: 18px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+.lead {
+  margin: 8px 0 0;
+  max-width: 68ch;
+  color: var(--soft);
+}
+
+.links {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.by {
+  margin: 6px 0 2px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.lang {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* --- La carrera --- */
+.stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+  background: var(--grass);
+}
+
+.stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 24px;
+  background: var(--grass);
+  color: #fff;
+  font-size: 20px;
+  text-align: center;
+}
+
+.loading a {
+  color: inherit;
+}
+
+.loading[hidden],
+.panel {
+  display: none;
+}
+
+.under {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-top: 14px;
+}
+
+.legend {
+  display: grid;
+  gap: 4px;
+  max-width: 64ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.legend li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+}
+
+/* Un auto visto desde arriba, con su parabrisas: el mismo dibujo que en la pista. Su color va en
+   el HTML (--paint): esta hoja es la misma en las demos de los dos proyectos de autos. */
+.car {
+  height: 12px;
+  margin-top: 5px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent 58%, #1e2a36 58% 74%, transparent 74%) var(--paint);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.controls button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 14px 4px 6px;
+  border: 1px solid var(--soft);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  border-color: var(--ink);
+  background: #f7f9fa;
+}
+
+.controls button:active {
+  background: var(--rule);
+}
+
+kbd {
+  min-width: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--soft);
+  border-radius: 5px;
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* --- Lo que se lee --- */
+.notes {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 4fr;
+  gap: 0 32px;
+  margin-top: 40px;
+}
+
+.notes > * {
+  margin: 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.notes h2 {
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.notes p {
+  max-width: 72ch;
+  margin: 0 0 10px;
+}
+
+.notes ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* --- El celular acostado: la carrera entra entera a lo alto y el panel se copia abajo --- */
+@media (max-height: 500px) and (min-width: 761px) {
+  :root {
+    --stage: min(100%, max(480px, 160vh));
+  }
+
+  .top,
+  .under,
+  .notes {
+    width: min(100%, 720px);
+    margin-inline: auto;
+  }
+
+  main {
+    width: 100%;
+  }
+
+  .stage {
+    width: var(--stage);
+    margin: 0 auto;
+  }
+
+  .panel {
+    display: block;
+    width: 340px;
+    margin: 16px auto 0;
+  }
+}
+
+/* --- El celular: la pista a todo el ancho y el panel abajo, en grande --- */
+@media (max-width: 760px) {
+  :root {
+    --stage: 100%;
+  }
+
+  .top {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .links {
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+  }
+
+  .by {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .stage {
+    aspect-ratio: 940 / 800; /* solo la pista: el panel se copia abajo (page.js) */
+    margin: 0 calc(-1 * clamp(16px, 3vw, 40px));
+  }
+
+  .stage iframe {
+    inset: 0 auto auto 0;
+    width: calc(100% * 1280 / 940);
+  }
+
+  .under {
+    flex-direction: column;
+  }
+
+  .controls {
+    justify-content: flex-start;
+  }
+
+  .controls button {
+    min-height: 44px;
+    padding: 4px 14px;
+  }
+
+  .controls kbd {
+    display: none;
+  }
+
+  .panel {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .notes {
+    display: block;
+    margin-top: 24px;
+  }
+
+  .notes h2 {
+    padding-bottom: 6px;
+  }
+
+  .notes h2 + * {
+    padding-top: 0;
+    border-top: 0;
+  }
+}

@@ -13,6 +13,7 @@ import pygame
 from autos import theme
 from autos.car import Cars
 from autos.config import Config
+from autos.lang import tr
 from autos.sensors import ray_angles
 from autos.track import Track
 
@@ -58,7 +59,7 @@ class DriveHud:
 def format_lap_time(seconds: float | None) -> str:
     """83.44 -> "1:23.4". Sin tiempo todavía -> "todavía no"."""
     if seconds is None:
-        return "todavía no"
+        return tr("todavía no")
     minutes, rest = divmod(round(seconds, 1), 60)
     return f"{int(minutes)}:{rest:04.1f}"
 
@@ -535,8 +536,8 @@ def draw_keys(surface, keys: list, x: float, bottom: float) -> None:
     for caps, action in keys:
         cx = x
         for cap in caps:
-            cx = _keycap(surface, cap, cx, y) + 6
-        label = theme.font(16).render(action, True, theme.INK, theme.PANEL)
+            cx = _keycap(surface, tr(cap), cx, y) + 6
+        label = theme.font(16).render(tr(action), True, theme.INK, theme.PANEL)
         surface.blit(label, (x + 76, y + (KEYCAP_HEIGHT - label.get_height()) // 2))
         y += KEY_ROW
 

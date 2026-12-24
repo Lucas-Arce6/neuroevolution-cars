@@ -93,3 +93,10 @@ def test_if_ffmpeg_fails_it_says_so_instead_of_hanging(tmp_path):
 def test_a_take_without_frames_is_an_error(tmp_path):
     with pytest.raises(RuntimeError, match="ningún cuadro"):
         record.write(iter([]), tmp_path / "a.gif", record.HERO, "ffmpeg")
+
+
+def test_the_preview_has_the_size_link_previews_ask_for_and_its_text_fits():
+    image = record.preview_image(CFG, generation=2, seconds=0.2)
+    assert image.get_size() == record.PREVIEW_SIZE == (1200, 630)
+    # Contra el borde derecho solo hay color de panel: ningún renglón se sale de la imagen.
+    assert all(image.get_at((1190, y))[:3] == theme.PANEL for y in range(630))

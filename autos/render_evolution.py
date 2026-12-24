@@ -16,6 +16,7 @@ import pygame
 from autos import theme
 from autos.config import Config
 from autos.evolution import GenerationStats
+from autos.lang import tr
 from autos.render import (
     PAD,
     draw_keys,
@@ -182,8 +183,8 @@ def draw_turbo_veil(
     surface.blit(veil or make_turbo_veil(cfg), (0, 0))
     center = width / 2, cfg.window_height / 2
     for text, size, ink, dy in (
-        ("Entrenando sin dibujar", 28, theme.INK, -18),
-        (f"Generación {hud.generation} en marcha", 16, theme.INK_SOFT, 18),
+        (tr("Entrenando sin dibujar"), 28, theme.INK, -18),
+        (tr("Generación {n} en marcha", n=hud.generation), 16, theme.INK_SOFT, 18),
     ):
         image = theme.font(size).render(text, True, ink)
         surface.blit(image, image.get_rect(center=(center[0], center[1] + dy)))
@@ -251,7 +252,7 @@ class ScoreChart:
         for color, word in ((theme.LEADER, "el mejor"), (theme.AVERAGE, "el promedio")):
             thick_line(image, color, (x, middle), (x + LEGEND_KEY, middle), LINE_WIDTH)
             x += LEGEND_KEY + 6
-            label = small.render(word, True, theme.INK_SOFT, theme.PANEL)
+            label = small.render(tr(word), True, theme.INK_SOFT, theme.PANEL)
             image.blit(label, (x, 0))
             x += label.get_width() + 16
 
@@ -265,11 +266,12 @@ class ScoreChart:
 
         # Abajo: de qué generación a qué generación.
         bottom = self.height - self.text_height
-        word = small.render("generación", True, theme.INK_SOFT, theme.PANEL)
+        word = small.render(tr("generación"), True, theme.INK_SOFT, theme.PANEL)
         mid = (self.plot_left + self.plot_right) / 2
         image.blit(word, word.get_rect(midtop=(mid, bottom)))
         if not history:
-            note = small.render("Aparece al terminar la generación 1", True, theme.INK_SOFT)
+            words = tr("Aparece al terminar la generación 1")
+            note = small.render(words, True, theme.INK_SOFT)
             image.blit(note, note.get_rect(center=(mid, (self.plot_top + self.plot_bottom) / 2)))
             return image
         first = small.render("1", True, theme.INK_SOFT, theme.PANEL)
@@ -330,39 +332,40 @@ def draw_evolution_panel(
     half = inner_width // 2
 
     y = PAD
-    y = draw_text(surface, f"Generación {hud.generation}", 28, theme.INK, x, y)
-    subtitle = f"Circuito {cfg.track_name.capitalize()}, {hud.n_cars} autos"
+    y = draw_text(surface, tr("Generación {n}", n=hud.generation), 28, theme.INK, x, y)
+    name = cfg.track_name.capitalize()
+    subtitle = tr("Circuito {track}, {n} autos", track=name, n=hud.n_cars)
     y = draw_text(surface, subtitle, 16, theme.INK_SOFT, x, y + 2)
 
     # La generación en curso: cuántos siguen en carrera y el reloj.
     y += 14
-    draw_text(surface, "En carrera", 16, theme.INK_SOFT, x, y)
-    y = draw_text(
-        surface, f"Tiempo, de {format_lap_time(cfg.race_seconds)}", 16, theme.INK_SOFT, x + half, y
-    )
+    draw_text(surface, tr("En carrera"), 16, theme.INK_SOFT, x, y)
+    limit = tr("Tiempo, de {t}", t=format_lap_time(cfg.race_seconds))
+    y = draw_text(surface, limit, 16, theme.INK_SOFT, x + half, y)
     alive = theme.font(26).render(str(hud.alive), True, theme.INK, theme.PANEL)
     surface.blit(alive, (x, y))
-    of = theme.font(16).render(f"de {hud.n_cars}", True, theme.INK_SOFT, theme.PANEL)
+    of = theme.font(16).render(tr("de {n}", n=hud.n_cars), True, theme.INK_SOFT, theme.PANEL)
     baseline = y + theme.font(26).get_ascent()  # "de 200" apoyado en la misma línea de base
     surface.blit(of, (x + alive.get_width() + 6, baseline - theme.font(16).get_ascent()))
     y = draw_text(surface, format_lap_time(hud.time), 26, theme.INK, x + half, y)
     y += 6
     draw_meter(surface, x, y, inner_width, hud.alive / hud.n_cars)
     y += 14
-    draw_text(surface, f"Chocaron {hud.crashed}", 14, theme.INK_SOFT, x, y)
-    y = draw_text(surface, f"Sin avanzar {hud.stalled}", 14, theme.INK_SOFT, x + half, y)
+    draw_text(surface, tr("Chocaron {n}", n=hud.crashed), 14, theme.INK_SOFT, x, y)
+    y = draw_text(surface, tr("Sin avanzar {n}", n=hud.stalled), 14, theme.INK_SOFT, x + half, y)
 
     # Todas las generaciones: el gráfico y dos números.
     y += 12
     pygame.draw.line(surface, theme.RULE, (x, y), (x + inner_width, y))
     y += 12
-    y = draw_text(surface, "Vueltas por generación", 16, theme.INK_SOFT, x, y)
+    y = draw_text(surface, tr("Vueltas por generación"), 16, theme.INK_SOFT, x, y)
     y = chart.draw(surface, x, y + 8, hud.history) + 10
     last = hud.history[-1] if hud.history else None
     best_lap = min((s.best_lap for s in hud.history), default=math.inf)
+    lapped = tr("{a} de {n}", a=last.lapped, n=hud.n_cars) if last else None
     stats = [
-        (0, "Dieron la vuelta", f"{last.lapped} de {hud.n_cars}" if last else None),
-        (half, "Mejor vuelta", format_lap_time(best_lap) if best_lap < math.inf else None),
+        (0, tr("Dieron la vuelta"), lapped),
+        (half, tr("Mejor vuelta"), format_lap_time(best_lap) if best_lap < math.inf else None),
     ]
     bottom = y
     for offset, label, value in stats:
@@ -375,7 +378,7 @@ def draw_evolution_panel(
     # El cerebro del que va primero, en vivo.
     pygame.draw.line(surface, theme.RULE, (x, y), (x + inner_width, y))
     y += 12
-    y = draw_text(surface, "El cerebro del que va primero", 16, theme.INK_SOFT, x, y)
+    y = draw_text(surface, tr("El cerebro del que va primero"), 16, theme.INK_SOFT, x, y)
     y = diagram.draw(surface, x, y + 6, hud) + 6
 
     notice = notice_for(hud)
@@ -393,16 +396,19 @@ def draw_evolution_panel(
 
 def notice_for(hud: EvolutionHud) -> tuple[str, str] | None:
     """El aviso de dos renglones abajo de la red, según lo que está pasando (o None)."""
-    between = "Nuevo campeón: quedó guardado." if hud.new_champion else "Ya largan sus hijos."
+    between = tr("Nuevo campeón: quedó guardado." if hud.new_champion else "Ya largan sus hijos.")
     if hud.workers > 1:
-        turbo = f"Turbo: corre en {hud.workers} núcleos a la vez."
+        turbo = tr("Turbo: corre en {n} núcleos a la vez.", n=hud.workers)
     else:  # un solo núcleo (la demo web: en el navegador no hay procesos)
-        turbo = "Turbo: entrena sin dibujar."
+        turbo = tr("Turbo: entrena sin dibujar.")
     return {
-        PAUSED: ("En pausa.", "Espacio para seguir."),
-        BETWEEN: (f"Terminó la generación {hud.generation}.", between),
-        TURBO: (turbo, "T para volver a mirar."),
-        LEAVING_TURBO: ("Turbo apagado: termina esta generación", "y después se ve en vivo."),
+        PAUSED: (tr("En pausa."), tr("Espacio para seguir.")),
+        BETWEEN: (tr("Terminó la generación {n}.", n=hud.generation), between),
+        TURBO: (turbo, tr("T para volver a mirar.")),
+        LEAVING_TURBO: (
+            tr("Turbo apagado: termina esta generación"),
+            tr("y después se ve en vivo."),
+        ),
     }.get(hud.state)
 
 

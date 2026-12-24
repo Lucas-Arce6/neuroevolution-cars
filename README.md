@@ -2,15 +2,21 @@
 
 **200 cars learn to drive with a tiny neural network and a genetic algorithm, written from scratch in NumPy.**
 
+By **Lucas Arce** · [LinkedIn](https://www.linkedin.com/in/arce-lucas) · [Live demo](https://lucas-arce6.github.io/neuroevolution-cars/) · [Resumen en español](#resumen-en-español)
+
+- **It works:** in generation 1 no car completes a lap; by generation 20, 155 of 200 do.
+- **What I found:** a faster champion can be a worse driver. The one from generation 29 wins on its
+  own track and crashes after 6.5 seconds on a track it never saw; the one from generation 17 drives
+  the whole run. That's overfitting, and nothing in the training curve warned me.
+
 ![Generation 1 next to generation 30 of the same training run: on the left, 200 random brains crash within seconds; on the right, the evolved population laps the circuit](docs/media/gen1-vs-gen30.gif)
 
 *Left: generation 1, 200 random brains. Right: generation 30 of the same run. Same track, same
 physics, same start. The only thing that changed is the 74 numbers inside each brain.*
 
 **[▶ Watch it learn in your browser](https://lucas-arce6.github.io/neuroevolution-cars/)**: the real Python code, running in
-WebAssembly. Nothing to install. Press T for turbo.
-
-*[Resumen en español más abajo](#resumen-en-español).*
+WebAssembly. Nothing to install. A car that already learned drives along from the first second, so
+you can see where the other 200 are heading. Press T for turbo.
 
 ## What it does
 
@@ -30,9 +36,9 @@ WebAssembly. Nothing to install. Press T for turbo.
 - **The champion takes an exam:** the best brain is saved and dropped, alone, on a track it has
   never seen. That's where it gets interesting (see [Results](#results)).
 
-![The training window: the track with 200 cars on the left and, on the right, the generation, the chart of every generation so far and the leading car's network live](docs/etapa4.png)
+![The training window: the track with 200 cars on the left and, on the right, the generation, the chart of every generation so far and the leading car's network live](docs/media/training-window.png)
 
-*The training window at generation 13 (the interface is in Spanish: I'm from Argentina).*
+*The training window at generation 13 (`python train.py --lang en`; it's in Spanish by default).*
 
 ## Results
 
@@ -114,6 +120,11 @@ There are no processes in a browser, so turbo runs on one core there. Around gen
 generation took about 22 s in turbo, against 46 s watching it live (45 s of race and a short
 pause).
 
+A visitor who stays half a minute would only see generation 1 crash. So the champion of
+generation 17 starts with them, in yellow: it doesn't compete or breed, it just shows what a trained
+brain looks like. The page around the race (`web/page/`) has the explanation in English and Spanish,
+and buttons for phones, which have no keys.
+
 ## Run it
 
 Python 3.13.
@@ -125,14 +136,14 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows; on macOS or Linux: source .venv/bin/activate
 pip install -r requirements.txt
 
-python train.py                 # watch evolution live (T: turbo, trains without drawing)
+python train.py --lang en       # watch evolution live (T: turbo, trains without drawing)
 python train.py --headless      # 30 generations without a window: table, chart and champion
 python champion.py              # the included champion, on the track it never saw
 python champion.py --track parque   # ... and on its own track
 python overfit.py --lang en     # reproduce the overfitting chart (3 to 6 minutes)
 python drive.py                 # drive it yourself with the arrow keys
 python -m pytest -q             # the tests
-python web/build.py --serve     # the web demo, on http://localhost:8000
+python web/build.py --serve     # the web demo, on http://127.0.0.1:8000
 ```
 
 Every setting lives in one `Config` dataclass and can be changed from the command line:
@@ -163,18 +174,19 @@ python champion.py --set max_speed=360          # same brain, faster car: it cra
 | `autos/storage.py` | Save and load the champion |
 | `autos/report.py` | CSV tables and charts |
 | `autos/render*.py`, `autos/theme.py` | Everything that draws (Pygame) |
+| `autos/lang.py` | The texts on screen, in English |
 | `train.py`, `champion.py`, `overfit.py`, `drive.py`, `watch.py` | The programs |
 | `record.py` | Renders the GIFs in this README with the same drawing code (needs ffmpeg) |
-| `web/` | The browser version (`main.py`) and its build with pygbag (`build.py`) |
+| `web/` | The browser version (`main.py`), the page around it (`page/`) and the build with pygbag (`build.py`) |
 | `champions/` | Two saved champions: generation 29 (the overfitted one) and generation 17 |
 | `docs/` | Design document, stage plans and code tours (in Spanish) |
-| `tests/` | 285 tests with pytest |
+| `tests/` | 301 tests with pytest |
 
 ## Stack
 
 Python 3.13 · NumPy · Pygame · Matplotlib · pytest · ruff · GitHub Actions · pygbag
 (WebAssembly) on GitHub Pages. No machine learning framework: the network and the genetic
-algorithm are written by hand, so you can see every number.
+algorithm are plain NumPy, so you can see every number.
 
 ## How I built it
 
@@ -195,10 +207,20 @@ What I learned:
 - A score on the training track says nothing about a new track: you need a held-out test.
 - Determinism (fixed time step, one seeded generator) turns "it seemed to work" into a test.
 
+## Author
+
+Lucas Arce, from Argentina. [LinkedIn](https://www.linkedin.com/in/arce-lucas) · [GitHub](https://github.com/Lucas-Arce6)
+
+My other projects:
+
+- [digit-lens](https://github.com/Lucas-Arce6/digit-lens): draw a digit and see what a convolutional network sees (PyTorch, FastAPI, SQL)
+- [rl-vs-evolution-cars](https://github.com/Lucas-Arce6/rl-vs-evolution-cars): the same car trained by evolution and by reinforcement learning (PPO)
+- [quixote-gpt](https://github.com/Lucas-Arce6/quixote-gpt): a small GPT written from scratch that learned to write from *Don Quixote*
+
 ## Resumen en español
 
 **Autos que aprenden a manejar.** 200 autos vistos desde arriba, cada uno con una red neuronal
-chica de cerebro (74 números, hecha a mano con NumPy), aprenden a dar vueltas a un circuito
+chica de cerebro (74 números, en NumPy puro), aprenden a dar vueltas a un circuito
 con un algoritmo genético: los mejores pasan intactos, los padres se eligen por torneo y los
 hijos mezclan neuronas de sus padres y mutan un poco. El puntaje es cuánto avanzan por la pista
 en orden, así que girar en círculos no suma.
@@ -210,12 +232,13 @@ entera. Es sobreajuste: se aprendió su pista en vez de aprender a manejar. Un f
 la población aprendió más lento.
 
 **Probalo sin instalar nada:** [la demo web](https://lucas-arce6.github.io/neuroevolution-cars/) es el mismo código de Python corriendo
-en el navegador (WebAssembly). Para que no fuera en cámara lenta, medí cuánto tardaba cada
+en el navegador (WebAssembly), con un auto ya entrenado que larga con los demás y un botón para
+verla en castellano. Para que no fuera en cámara lenta, medí cuánto tardaba cada
 parte del dibujo y pinté una sola vez lo que no se mueve: dibujar cada cuadro pasó de 22 a
 3,3 ms.
 
 **Cómo correrlo.** Los mismos comandos de [Run it](#run-it). Las teclas, los archivos y todas
-las perillas, en castellano: [`docs/guia.md`](docs/guia.md). La interfaz, los comentarios del
+las perillas, en castellano: [`docs/guia.md`](docs/guia.md). Las ventanas, los comentarios del
 código y los documentos de `docs/` también están en castellano.
 
 **Cómo lo hice.** Con Claude Code como compañero de programación: yo definí el objetivo, el

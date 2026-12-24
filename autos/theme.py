@@ -18,6 +18,8 @@ GLASS = (0x1E, 0x2A, 0x36)  # parabrisas
 
 # --- Autos ---------------------------------------------------------------------------------
 LEADER = (0x25, 0x7D, 0xE0)  # el auto que manejás, o el que va primero en la tanda
+# El auto ya entrenado de la demo web: amarillo, como el auto de seguridad de las carreras.
+PACE = (0xF5, 0xC5, 0x18)
 CAR_CRASHED = (0x9A, 0xA1, 0xA6)
 CAR_FIELD = (0xD4, 0xD9, 0xDD)  # etapa 3: el resto de los autos de la tanda, claros y sin borde
 GHOST_ALPHA = 110  # etapa 3: los autos fuera de carrera quedan semitransparentes en la pista

@@ -24,11 +24,12 @@ python watch.py                  # tandas de 200 cerebros al azar
 python drive.py                  # manejás vos
 python drive.py --autopilot      # maneja el piloto automático de reglas
 python -m pytest -q              # tests
-python web/build.py --serve      # la demo web, en http://localhost:8000
+python web/build.py --serve      # la demo web, en http://127.0.0.1:8000
 ```
 
 La demo web es `train.py` en el navegador: está publicada en https://lucas-arce6.github.io/neuroevolution-cars/
-`web/build.py` la arma con pygbag (Python compilado a WebAssembly) y, en el repo público, GitHub
+La página que la rodea (`web/page/`) está en inglés y tiene un botón para verla en castellano; con los 200
+larga un auto ya entrenado, en amarillo, que no compite. `web/build.py` la arma con pygbag (Python compilado a WebAssembly) y, en el repo público, GitHub
 la arma y la publica sola en cada push (`.github/workflows/demo.yml`). En el navegador hay un
 solo núcleo, así que el turbo va más lento que en la compu: cerca de la generación 10, unos 22 s
 por generación (en vivo, 46).
@@ -62,6 +63,7 @@ muestra u oculta los checkpoints; V, los rayos; P prende o apaga el piloto autom
 | `autos/evolution.py` | La evolución: puntaje, élite, torneo, cruce y mutación; generación tras generación, y tandas sin dibujar en varios núcleos. |
 | `autos/report.py` | Tablas (CSV) y gráficos (PNG): la evolución y el sobreajuste, en castellano o inglés. |
 | `autos/storage.py` | Guarda y carga el campeón: su cerebro y las perillas con las que aprendió, en un `.npz`. |
+| `autos/lang.py` | Los textos de la pantalla en inglés (`python train.py --lang en`). |
 | `autos/theme.py`, `autos/render.py` | El dibujo: colores, tipografía, pista, autos, rayos y hoja de tiempos. |
 | `autos/render_race.py` | El dibujo de la tanda: 200 autos y la red del que va primero, en vivo. |
 | `autos/render_evolution.py` | El panel de la evolución: la generación en curso, el gráfico de todas y la red del primero. |
@@ -72,7 +74,7 @@ muestra u oculta los checkpoints; V, los rayos; P prende o apaga el piloto autom
 | `champion.py` | El programa de la etapa 5: el examen del campeón, solo en cualquier pista. |
 | `overfit.py` | Etapa 6: el sobreajuste medido. Examina a cada campeón nuevo en la pista que no vio. |
 | `record.py` | Etapa 6: graba los GIF del README con el mismo dibujo de los programas (necesita ffmpeg). |
-| `web/` | Etapa 6: la demo web (`main.py`) y cómo se arma con pygbag (`build.py`). |
+| `web/` | Etapa 6: la demo web (`main.py`), la página que la rodea (`page/`) y cómo se arma con pygbag (`build.py`). |
 | `champions/` | Dos campeones guardados: el de la generación 29 (el sobreajustado) y el de la 17. |
 | `docs/` | El diseño, el plan y el tour de cada etapa, los experimentos (`experiments/`) y las imágenes (`media/`). |
 

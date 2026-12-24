@@ -4,17 +4,19 @@ Nada de edición aparte: cada cuadro sale de los mismos renderers que se ven al 
 train.py y champion.py, y la simulación es la misma (misma semilla, mismo resultado). Este
 programa solo elige qué mostrar y se lo pasa a ffmpeg, que arma el GIF o el MP4.
 
-Tres tomas:
+Tres tomas y una foto:
 - hero: la generación 1 (cerebros al azar) al lado de la 30, largando a la vez.
 - training: la ventana entera de train.py, saltando de generación en generación (el video
   del post de LinkedIn).
 - champions: el campeón de la generación 29 y el de la 17 en la Costanera, la pista que
   ninguno vio: el primero choca y el segundo sigue (el sobreajuste, en imagen). Usa los dos
   campeones de champions/ (semilla 0): `--set` no los cambia.
+- preview: la imagen que muestran LinkedIn y compañía cuando alguien comparte el link de la demo.
+  Es la única con texto en inglés, porque el link se manda a gente de afuera.
 
-Hace falta ffmpeg (en Windows: `winget install ffmpeg`). Correr desde la carpeta
+Para los GIF y el video hace falta ffmpeg (en Windows: `winget install ffmpeg`). Correr desde la carpeta
 neural_networks, con el entorno .venv activado:
-    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/record.py              # las tres
+    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/record.py              # todo
     SDL_VIDEODRIVER=dummy python proyectos/p01_autos/record.py hero         # una sola
 Guarda todo en proyectos/p01_autos/docs/media/ (se elige otra carpeta con --out).
 """
@@ -67,6 +69,17 @@ class Take:
 HERO = Take("gen1-vs-gen30.gif", fps=20, width=1100)
 TRAINING = Take("training.mp4", fps=30, width=1280)
 CHAMPIONS_TAKE = Take("champions-costanera.gif", fps=20, width=1100)
+PREVIEW = "preview.png"
+PREVIEW_SIZE = (1200, 630)  # la medida que piden las vistas previas de los links
+PREVIEW_MARGIN = 36  # aire entre la pista y el texto de la vista previa
+PREVIEW_TEXT = (  # (renglón, tamaño de letra, color, espacio que deja arriba)
+    ("200 cars", 68, theme.INK, 0),
+    ("learn to drive", 68, theme.INK, 4),
+    ("A tiny neural network and a", 28, theme.INK_SOFT, 34),
+    ("genetic algorithm, written", 28, theme.INK_SOFT, 8),
+    ("from scratch in NumPy.", 28, theme.INK_SOFT, 8),
+    ("Lucas Arce", 28, theme.INK, 34),
+)
 
 
 # --- Escribir el archivo -------------------------------------------------------------------
@@ -271,6 +284,33 @@ def champions_frames(
             exam.tick()
 
 
+def preview_image(cfg: Config, generation: int = 12, seconds: float = 4.0) -> pygame.Surface:
+    """La pista con una generación que ya maneja y, al lado, qué es y quién lo hizo."""
+    track = Track.from_name(cfg.track_name, cfg)
+    race = evolve(cfg, generation - 1).race
+    for _ in range(round(seconds / cfg.dt)):
+        race.step()
+    canvas = pygame.Surface((cfg.window_width, cfg.window_height))
+    leader = race.leader
+    RaceRenderer(canvas, track, cfg).draw_scene(
+        race.cars, leader, race.readings[leader], False, True
+    )
+    view = track_view(canvas, cfg)
+    height = PREVIEW_SIZE[1]
+    width = round(view.get_width() * height / view.get_height())
+    image = pygame.Surface(PREVIEW_SIZE)
+    image.fill(theme.PANEL)
+    image.blit(pygame.transform.smoothscale(view, (width, height)), (0, 0))
+    lines = [
+        (theme.font(size).render(text, True, ink), gap) for text, size, ink, gap in PREVIEW_TEXT
+    ]
+    y = (height - sum(line.get_height() + gap for line, gap in lines)) // 2
+    for line, gap in lines:
+        image.blit(line, (width + PREVIEW_MARGIN, y + gap))
+        y += gap + line.get_height()
+    return image
+
+
 def save_last(frames: Iterator[pygame.Surface], path: Path) -> None:
     """Corre todos los cuadros y guarda solo el último, como PNG."""
     last = None
@@ -282,7 +322,7 @@ def save_last(frames: Iterator[pygame.Surface], path: Path) -> None:
 
 # --- El programa ---------------------------------------------------------------------------
 
-TAKES = ("hero", "training", "champions")
+TAKES = ("hero", "training", "champions", "preview")
 
 
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -309,12 +349,17 @@ def main(argv: list[str] | None = None) -> None:
         cfg = Config.with_overrides(args.set)
     except ValueError as error:
         raise SystemExit(f"No pude arrancar: {error}") from None
-    ffmpeg = find_ffmpeg()
+    ffmpeg = find_ffmpeg() if set(takes) != {"preview"} else ""  # la foto no lo necesita
     pygame.init()
     try:
         for take in takes:
             start = time.perf_counter()
-            if take == "hero":
+            if take == "preview":
+                path = args.out / PREVIEW
+                path.parent.mkdir(parents=True, exist_ok=True)
+                pygame.image.save(preview_image(cfg), str(path))
+                count = 1
+            elif take == "hero":
                 path = args.out / HERO.name
                 count = write(hero_frames(cfg), path, HERO, ffmpeg)
             elif take == "training":

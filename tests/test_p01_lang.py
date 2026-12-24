@@ -80,6 +80,8 @@ def test_an_unknown_language_is_rejected():
 
 
 def test_both_versions_of_a_phrase_take_the_same_numbers():
-    fields = string.Formatter().parse
+    def holes(text: str) -> set[str]:
+        return {name for _, name, _, _ in string.Formatter().parse(text) if name}
+
     for spanish, english in lang.EN.items():
-        assert {f[1] for f in fields(spanish)} == {f[1] for f in fields(english)}, spanish
+        assert holes(spanish) == holes(english), spanish

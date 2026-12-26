@@ -7,7 +7,7 @@ Aprobado por Lucas el 6/12/2026. Plan de cada etapa: `docs/plan-etapa-N.md`.
 dar vueltas a un circuito generación tras generación, con un algoritmo genético. Dos objetivos:
 1. Que Lucas entienda cada pieza a nivel "buen mecánico" (qué hace, qué perilla mover, qué
    síntoma da si anda mal), sin matemática obligatoria.
-2. Que quede como ejemplo real para empleadores: repo público propio, README en inglés, GIF de la
+2. Que quede terminado y a la vista: repo público propio, README en inglés, GIF de la
    generación 1 contra la 50 y, si se puede, demo web.
 
 **No es:** un juego de carreras, física realista ni NEAT (NEAT queda como extra opcional).
@@ -17,7 +17,7 @@ plantilla), que el fitness se gane girando en círculos, o que Lucas no sepa qu�
 ## Restricciones
 - NumPy puro para el cerebro y la evolución (se tiene que ver por dentro). Pygame solo para dibujar.
 - Sin dependencias nuevas: numpy, pygame, matplotlib y pytest ya están.
-- La carpeta `proyectos/p01_autos/` es autocontenida: se copia tal cual a su repo público. Por eso
+- La carpeta `neuroevolution-cars/` es autocontenida: se copia tal cual a su repo público. Por eso
   la neurona y las activaciones de `modulos/m01_red_numpy` se copian adentro (versión para 200
   autos) en vez de importarse.
 - La lógica (pista, física, sensores, cerebro, evolución) nunca importa Pygame: tiene que poder
@@ -60,7 +60,7 @@ plantilla), que el fitness se gane girando en círculos, o que Lucas no sepa qu�
 
 ## Estructura
 ```
-proyectos/p01_autos/
+neuroevolution-cars/
   autos/          lógica (sin Pygame) + render.py y theme.py (dibujo)
   tests/          test_p01_<tema>.py
   docs/           este diseño y los planes por etapa
@@ -182,7 +182,7 @@ de todo; este va por otro lado.
 - **El examen** (`champion.py`): el campeón solo, una tanda de 45 s, en ventana o sin ventana
   (dan lo mismo). Sobre el asfalto, la **trazada**: azul con el acelerador, naranja frenando
   (`TRAIL_GAS` y `TRAIL_BRAKE`, validados con el script de dataviz contra el asfalto).
-- **Lo que se midió** (`experimentos/p01_pedal.md`): a 320 px/s los campeones van siempre a
+- **Lo que se midió** (`docs/experiments/p01_pedal.md`): a 320 px/s los campeones van siempre a
   fondo y pasan la Costanera; a 450 px/s cada uno se aprende su pista y choca en la otra. El
   freno (`tanh`) no ganó nada y la población aprende más lento: el pedal de fábrica sigue
   siendo `sigmoid`. Y apareció **sobreajuste**: en la semilla oficial (0), desde la generación

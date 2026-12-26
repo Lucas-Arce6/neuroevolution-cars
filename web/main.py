@@ -20,11 +20,11 @@ no vaya en cámara lenta, su reloj va separado del de la pantalla (SimClock): si
 doble, se simulan dos pasos y se dibuja una vez. La carrera da exactamente lo mismo (cada paso dura siempre 1/60 s); solo
 cambia cuántos de sus momentos se llegan a ver.
 
-Armarla y probarla (desde neural_networks, con .venv):
-    python proyectos/p01_autos/web/build.py           # arma build/site (lo que se sube)
-    python proyectos/p01_autos/web/build.py --serve   # y la sirve en http://127.0.0.1:8000
+Armarla y probarla (desde la carpeta del repo, con .venv):
+    python web/build.py           # arma build/site (lo que se sube)
+    python web/build.py --serve   # y la sirve en http://127.0.0.1:8000
 En la compu, sin navegador (para comparar):
-    python proyectos/p01_autos/web/main.py
+    python web/main.py
 """
 
 import asyncio

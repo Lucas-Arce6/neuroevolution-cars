@@ -1,7 +1,7 @@
 """Todas las perillas del proyecto en un solo lugar.
 
 Cambiar una perilla sin tocar el código:
-    python proyectos/p01_autos/drive.py --set track_width=60 --set max_speed=400
+    python drive.py --set track_width=60 --set max_speed=400
 """
 
 import math

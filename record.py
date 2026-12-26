@@ -6,8 +6,8 @@ programa solo elige qué mostrar y se lo pasa a ffmpeg, que arma el GIF o el MP4
 
 Tres tomas y una foto:
 - hero: la generación 1 (cerebros al azar) al lado de la 30, largando a la vez.
-- training: la ventana entera de train.py, saltando de generación en generación (el video
-  del post de LinkedIn).
+- training: la ventana entera de train.py, saltando de generación en generación (en
+  video).
 - champions: el campeón de la generación 29 y el de la 17 en la Costanera, la pista que
   ninguno vio: el primero choca y el segundo sigue (el sobreajuste, en imagen). Usa los dos
   campeones de champions/ (semilla 0): `--set` no los cambia.
@@ -15,10 +15,10 @@ Tres tomas y una foto:
   Es la única con texto en inglés, porque el link se manda a gente de afuera.
 
 Para los GIF y el video hace falta ffmpeg (en Windows: `winget install ffmpeg`). Correr desde la carpeta
-neural_networks, con el entorno .venv activado:
-    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/record.py              # todo
-    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/record.py hero         # una sola
-Guarda todo en proyectos/p01_autos/docs/media/ (se elige otra carpeta con --out).
+del repo, con el entorno .venv activado:
+    SDL_VIDEODRIVER=dummy python record.py              # todo
+    SDL_VIDEODRIVER=dummy python record.py hero         # una sola
+Guarda todo en docs/media/ (se elige otra carpeta con --out).
 """
 
 import argparse

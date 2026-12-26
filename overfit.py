@@ -3,15 +3,15 @@ r"""Etapa 6: ¿más generaciones, mejor piloto? El sobreajuste, medido de punta 
 Entrena igual que `train.py --headless` y, cada vez que aparece un campeón nuevo, le toma el
 examen de `champion.py` en la pista que nunca vio. Así se ve si cada campeón es mejor piloto
 o solo se aprendió mejor su pista. Es el experimento de la sección 4 de
-`experimentos/p01_pedal.md`, ahora como programa: cualquiera lo puede repetir.
+`docs/experiments/p01_pedal.md`, ahora como programa: cualquiera lo puede repetir.
 
 Analogía: un alumno que se prepara para un examen con los mismos 20 ejercicios. Cada semana
 los resuelve más rápido; la pregunta es si también le salen ejercicios nuevos.
 
-Correr (desde la carpeta neural_networks, con el entorno .venv activado):
-    python proyectos/p01_autos/overfit.py                      # 40 generaciones, semilla 0
-    python proyectos/p01_autos/overfit.py --set seed=1         # otra semilla
-    python proyectos/p01_autos/overfit.py --lang en            # el gráfico en inglés (README)
+Correr (desde la carpeta del repo, con el entorno .venv activado):
+    python overfit.py                      # 40 generaciones, semilla 0
+    python overfit.py --set seed=1         # otra semilla
+    python overfit.py --lang en            # el gráfico en inglés (README)
 
 Guarda la tabla (sobreajuste.csv) y el gráfico (sobreajuste.png) en runs/p01/. Con 6 núcleos
 tarda de 3 a 6 minutos (medido: 3 min con la compu libre).

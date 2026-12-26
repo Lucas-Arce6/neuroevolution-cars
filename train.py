@@ -4,22 +4,21 @@ La generación 1 son 200 cerebros al azar (como en la etapa 3). Cuando termina s
 que llegaron más lejos tienen hijos (evolution.py) y largan de nuevo. En el panel: la
 generación en curso, el gráfico de todas las anteriores y la red del que va primero.
 
-Correr (desde la carpeta neural_networks, con el entorno .venv). En VS Code: "Ejecutar y
-depurar" → "Autos: evolución". En PowerShell:
-    .venv\Scripts\python.exe proyectos\p01_autos\train.py
+Correr (desde la carpeta del repo, con el entorno .venv). En PowerShell:
+    .venv\Scripts\python.exe train.py
 En Git Bash, con el entorno activado:
-    python proyectos/p01_autos/train.py                          # mirarla en vivo
-    python proyectos/p01_autos/train.py --headless               # 30 generaciones sin ventana
-    python proyectos/p01_autos/train.py --set mutation_rate=0.3  # tocar perillas
-    python proyectos/p01_autos/train.py --skip 10                # entrenar 10 y después mirar
-    python proyectos/p01_autos/train.py --lang en                # la ventana en inglés
+    python train.py                          # mirarla en vivo
+    python train.py --headless               # 30 generaciones sin ventana
+    python train.py --set mutation_rate=0.3  # tocar perillas
+    python train.py --skip 10                # entrenar 10 y después mirar
+    python train.py --lang en                # la ventana en inglés
 
 Sin ventana imprime una línea por generación y guarda la tabla y el gráfico en runs/p01/.
 Con o sin ventana, cada vez que aparece un campeón nuevo (el mejor cerebro hasta ahora) lo
 guarda en checkpoints/p01/campeon.npz (etapa 5): probalo en otra pista con champion.py.
 
 Guardar una captura sin abrir ventana (después de entrenar 12 generaciones):
-    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/train.py --screenshot runs/p01/etapa4.png --skip 12
+    SDL_VIDEODRIVER=dummy python train.py --screenshot runs/p01/etapa4.png --skip 12
 """
 
 import argparse

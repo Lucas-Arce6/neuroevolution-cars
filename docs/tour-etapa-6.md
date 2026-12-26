@@ -7,8 +7,8 @@ controla y qué síntoma da si anda mal.
 
 ## La idea en una línea
 Pasar del **taller a la vidriera**. El proyecto ya andaba; ahora tiene que poder verlo,
-correrlo y creerle alguien que no estuvo en el taller: un empleador que entra al repo cinco
-minutos. Para eso, cada número del README sale de un programa que cualquiera puede repetir, y
+correrlo y creerle alguien que no estuvo en el taller y entra al repo cinco minutos. Para eso,
+cada número del README sale de un programa que cualquiera puede repetir, y
 cada GIF sale del mismo dibujo del programa, no de un editor de video.
 
 ## 1. El examen de cada campeón (`overfit.py`)
@@ -46,8 +46,8 @@ cada GIF sale del mismo dibujo del programa, no de un editor de video.
   ffmpeg, que arma el archivo.
 - **Las tres tomas:**
   - `hero`: la generación 1 al lado de la 30, largando a la vez (el GIF de arriba del README).
-  - `training`: la ventana entera, unos segundos de las generaciones 1, 3, 10 y 30 (el video
-    para LinkedIn).
+  - `training`: la ventana entera, unos segundos de las generaciones 1, 3, 10 y 30 (en
+    video).
   - `champions`: el campeón de la 29 y el de la 17 solos en la Costanera: uno choca, el otro
     sigue.
 - **El truco del GIF chico:** una sola paleta de 256 colores para toda la toma (si cada cuadro

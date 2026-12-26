@@ -12,10 +12,10 @@ test de que la pista se puede completar y de referencia para comparar con el cer
 
 **Stack:** Python 3.13, NumPy 2.5, Pygame 2.6, pytest.
 
-**Spec:** `proyectos/p01_autos/docs/diseno.md`
+**Spec:** `docs/diseno.md`
 
 ## Restricciones globales
-- Todo dentro de `proyectos/p01_autos/` (autocontenido). Nada importa de `modulos/`.
+- Todo dentro de `neuroevolution-cars/` (autocontenido). Nada importa de `modulos/`.
 - La lógica (`config.py`, `track.py`, `tracks.py`, `car.py`, `autopilot.py`) no importa Pygame.
 - Paso de tiempo fijo `dt = 1/60`. Semillas con `np.random.default_rng`.
 - Perillas solo en el dataclass `Config`. Rutas con `pathlib`.
@@ -38,9 +38,9 @@ test de que la pista se puede completar y de referencia para comparar con el cer
 ### Task 1: Config y esqueleto del paquete
 
 **Archivos:**
-- Crear: `proyectos/p01_autos/autos/__init__.py` (docstring corto), `autos/config.py`,
-  `proyectos/p01_autos/conftest.py` (vacío, con comentario: hace que los tests encuentren `autos`)
-- Test: `proyectos/p01_autos/tests/test_p01_config.py`
+- Crear: `autos/__init__.py` (docstring corto), `autos/config.py`,
+  `conftest.py` (vacío, con comentario: hace que los tests encuentren `autos`)
+- Test: `tests/test_p01_config.py`
 
 **Interfaces:**
 - Produce: `Config` (dataclass congelado) y `Config.with_overrides(pairs: list[str]) -> Config`.
@@ -68,7 +68,7 @@ def test_override_bad_value_says_which():
     with pytest.raises(ValueError, match="track_width"):
         Config.with_overrides(["track_width=ancho"])
 ```
-- [ ] **Paso 2:** `python -m pytest proyectos/p01_autos -q` falla (no existe `autos`).
+- [ ] **Paso 2:** `python -m pytest -q` falla (no existe `autos`).
 - [ ] **Paso 3:** implementar. `with_overrides` convierte con el tipo del valor por defecto
   (`type(getattr(Config(), name))`) y usa `dataclasses.replace`. Formato inválido sin `=` también
   da `ValueError` en español.
@@ -261,12 +261,12 @@ def test_logic_modules_do_not_import_pygame():
 ### Task 6: el programa para manejar
 
 **Archivos:**
-- Crear: `proyectos/p01_autos/drive.py`, `proyectos/p01_autos/README.md` (castellano por ahora:
+- Crear: `drive.py`, `README.md` (castellano por ahora:
   cómo correrlo, teclas, perillas; el inglés va en la etapa de publicarlo)
 
 **Interfaces:**
 - Consume: todo lo anterior.
-- CLI: `python proyectos/p01_autos/drive.py [--set campo=valor ...] [--autopilot]
+- CLI: `python drive.py [--set campo=valor ...] [--autopilot]
   [--screenshot RUTA --seconds N]`. Con `--screenshot` corre sin ventana `N` segundos de juego
   (con el piloto automático), guarda un PNG y sale.
 
@@ -274,7 +274,7 @@ Teclas: flechas o WASD (acelerar, frenar, girar), R (volver a la largada), C (mo
 checkpoints), P (piloto automático sí/no), Esc (salir). Cronómetro de vuelta y mejor vuelta.
 
 - [ ] **Paso 1:** implementar.
-- [ ] **Paso 2:** `SDL_VIDEODRIVER=dummy python proyectos/p01_autos/drive.py --screenshot
+- [ ] **Paso 2:** `SDL_VIDEODRIVER=dummy python drive.py --screenshot
   runs/p01/etapa1.png --seconds 8` termina sin error y la imagen muestra el auto en la pista.
 - [ ] **Paso 3:** suite completa `python -m pytest -q` y `ruff check .` limpios.
 - [ ] **Paso 4:** revisión con el agente `revisor`; aplicar lo que corresponda.

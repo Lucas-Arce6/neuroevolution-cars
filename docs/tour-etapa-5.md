@@ -114,7 +114,7 @@ Con **P** lo ves en el Parque, donde da sus 5 vueltas tranquilo:
 ### El campeón que se memorizó la pista
 ¿Por qué choca, si los campeones de las primeras pruebas pasaban? Se repitió el entrenamiento
 40 generaciones y se examinó en la Costanera a cada campeón nuevo, apenas apareció (3
-semillas; detalle en `experimentos/p01_pedal.md`, sección 4):
+semillas; detalle en `docs/experiments/p01_pedal.md`, sección 4):
 
 | Semilla | Campeones de la generación 5 a la 28 | Campeones de la generación 29 a la 40 |
 |---|---|---|
@@ -160,7 +160,7 @@ Para comparar todos de un vistazo, sin ventana: **Autos: el campeón, examen sin
 perillas, `--headless --brain ...`.
 
 ## Tanh contra sigmoide: lo que midió el experimento
-Detalle completo, semilla por semilla, en `experimentos/p01_pedal.md`. 22 entrenamientos de 20
+Detalle completo, semilla por semilla, en `docs/experiments/p01_pedal.md`. 22 entrenamientos de 20
 generaciones (unos 50 minutos en total), con dos autos: el de fábrica (320 px/s) y uno más
 rápido (450 px/s), al que las curvas ya le piden bajar la velocidad.
 

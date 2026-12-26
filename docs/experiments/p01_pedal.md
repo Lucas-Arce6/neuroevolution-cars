@@ -99,7 +99,7 @@ Semillas 1 y 2:
 
 Dónde chocan: los de 3.6 s, a la salida de la primera horquilla (arriba a la derecha); los de
 6.5 s, a la salida de la horquilla de abajo a la derecha. Siempre saliendo de una curva a la
-derecha, que en el Parque casi no hay. Desde la etapa 6 es un programa: `python proyectos/p01_autos/overfit.py` (40
+derecha, que en el Parque casi no hay. Desde la etapa 6 es un programa: `python overfit.py` (40
 generaciones, semilla 0) repite esta tabla y la grafica.
 
 ## Lectura

@@ -1,16 +1,16 @@
 r"""Etapas 1 y 2: manejar un auto con el teclado (o mirar al piloto automático) y ver sus sensores.
 
-Correr (desde la carpeta neural_networks, con el entorno .venv: el Python 3.15 de Windows no
-tiene numpy ni pygame). En VS Code: "Ejecutar y depurar" → "Autos: manejar con el teclado".
+Correr (desde la carpeta del repo, con el entorno .venv: el Python 3.15 de Windows no
+tiene numpy ni pygame).
 En PowerShell:
-    .venv\Scripts\python.exe proyectos\p01_autos\drive.py
+    .venv\Scripts\python.exe drive.py
 En Git Bash, con el entorno activado:
-    python proyectos/p01_autos/drive.py
-    python proyectos/p01_autos/drive.py --autopilot
-    python proyectos/p01_autos/drive.py --set track_width=60 --set max_speed=400
+    python drive.py
+    python drive.py --autopilot
+    python drive.py --set track_width=60 --set max_speed=400
 
 Guardar una captura sin abrir ventana (con el piloto automático):
-    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/drive.py --screenshot runs/p01/etapa1.png
+    SDL_VIDEODRIVER=dummy python drive.py --screenshot runs/p01/etapa1.png
 """
 
 import argparse

@@ -8,17 +8,16 @@ puede frenar si aprendió con el pedal `tanh`).
 Primero hay que entrenar uno: `train.py` guarda solo cada campeón nuevo en
 checkpoints/p01/campeon.npz.
 
-Correr (desde la carpeta neural_networks, con el entorno .venv). En VS Code: "Ejecutar y
-depurar" → "Autos: el campeón en la pista nueva". En PowerShell:
-    .venv\Scripts\python.exe proyectos\p01_autos\champion.py
+Correr (desde la carpeta del repo, con el entorno .venv). En PowerShell:
+    .venv\Scripts\python.exe champion.py
 En Git Bash, con el entorno activado:
-    python proyectos/p01_autos/champion.py                     # en la pista nueva
-    python proyectos/p01_autos/champion.py --track parque      # en la que aprendió
-    python proyectos/p01_autos/champion.py --headless          # el examen en todas, sin ventana
-    python proyectos/p01_autos/champion.py --brain checkpoints/p01/campeon-tanh.npz
+    python champion.py                     # en la pista nueva
+    python champion.py --track parque      # en la que aprendió
+    python champion.py --headless          # el examen en todas, sin ventana
+    python champion.py --brain checkpoints/p01/campeon-tanh.npz
 
 Guardar una captura sin abrir ventana:
-    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/champion.py --screenshot runs/p01/etapa5.png
+    SDL_VIDEODRIVER=dummy python champion.py --screenshot runs/p01/etapa5.png
 """
 
 import argparse

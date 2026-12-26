@@ -3,15 +3,14 @@ r"""Etapa 3: mirar tandas de 200 autos, cada uno con un cerebro al azar.
 Cada tanda arranca con cerebros nuevos, sorteados. Nadie aprende nada todavía: es pura suerte.
 En el panel, la red del que va primero, en vivo.
 
-Correr (desde la carpeta neural_networks, con el entorno .venv). En VS Code: "Ejecutar y
-depurar" → "Autos: cerebros al azar". En PowerShell:
-    .venv\Scripts\python.exe proyectos\p01_autos\watch.py
+Correr (desde la carpeta del repo, con el entorno .venv). En PowerShell:
+    .venv\Scripts\python.exe watch.py
 En Git Bash, con el entorno activado:
-    python proyectos/p01_autos/watch.py
-    python proyectos/p01_autos/watch.py --set n_cars=20 --set weight_scale=3
+    python watch.py
+    python watch.py --set n_cars=20 --set weight_scale=3
 
 Guardar una captura sin abrir ventana:
-    SDL_VIDEODRIVER=dummy python proyectos/p01_autos/watch.py --screenshot runs/p01/etapa3.png
+    SDL_VIDEODRIVER=dummy python watch.py --screenshot runs/p01/etapa3.png
 """
 
 import argparse

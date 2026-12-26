@@ -1,6 +1,6 @@
 # Guía en castellano
 
-El README está en inglés (es la cara del proyecto para empleadores). Esta guía tiene lo mismo
+El README está en inglés. Esta guía tiene lo mismo
 que hace falta para usarlo, en castellano: cómo correrlo, las teclas, los archivos y las perillas.
 
 ## Correrlo

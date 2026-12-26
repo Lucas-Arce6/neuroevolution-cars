@@ -20,6 +20,7 @@ const TEXTS = [["es", "textContent"], ["esAria", "ariaLabel"], ["esTitle", "titl
 let lang = "en";
 let startedAt = 0;
 let stale = null; // el documento que el iframe tenía antes de la última carga: ya no cuenta
+let fitted = null; // el documento al que ya se le corrigió la forma (ver fitRace)
 
 function pickLanguage() {
   const asked = new URLSearchParams(location.search).get("lang");
@@ -95,10 +96,20 @@ function mirrorPanel(inside) {
   panel.getContext("2d").drawImage(source, source.width - w, 0, w, h, 0, 0, w, h);
 }
 
+// pygbag le da tamaño a la carrera una sola vez, al arrancar. Si el juego todavía no abrió su ventana,
+// la mide cuadrada y queda angosta, con franjas grises. Cuando la demo avisa que ya dibujó, se le pide
+// que mida de nuevo (lo mismo que hace si alguien agranda el navegador).
+function fitRace(inside) {
+  if (fitted === inside.document) return;
+  fitted = inside.document;
+  inside.dispatchEvent(new Event("resize"));
+}
+
 function everyFrame() {
   const inside = demo();
   if (inside) {
     loading.hidden = true;
+    fitRace(inside);
     inside.onbeforeunload = null; // pygbag pregunta "¿seguro que te vas?" al salir: acá no hay nada que perder
     mirrorPanel(inside);
   } else if (!loading.querySelector("a") && performance.now() - startedAt > GIVE_UP_MS) {

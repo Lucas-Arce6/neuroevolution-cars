@@ -14,7 +14,8 @@
   --rule: #cdd3d8;
   --grass: #5a7a48;
   --link: #14539c;
-  --stage: min(100%, 1280px, max(720px, (100vh - 190px) * 1.6)); /* entra entera en la pantalla */
+  /* La carrera entra entera en la pantalla. */
+  --stage: min(100%, 1280px, max(720px, (100vh - 190px - var(--frame-bar, 0px)) * 1.6));
 }
 
 * {
@@ -90,6 +91,12 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* Con la barra del portfolio arriba (frame.js), lo que ella ya tiene no se repite. */
+[data-framed] .links,
+[data-framed] .loading {
+  display: none;
 }
 
 /* --- La carrera --- */

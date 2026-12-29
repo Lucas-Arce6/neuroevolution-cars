@@ -1,7 +1,8 @@
 // La página que rodea la demo: el idioma, el cartel de carga, los botones y, en el celular, el
 // panel en grande. La demo (Python) corre adentro del iframe; se hablan por tres variables de su
 // ventana: demoActions (qué botones se apretaron y qué idioma se eligió), demoReady (ya dibujó) y
-// ?lang= (el idioma con el que arranca).
+// ?lang= (el idioma con el que arranca). Publicada, arriba lleva la barra del portfolio (frame.js),
+// que cambia el idioma y pone la grabación mientras Python carga.
 "use strict";
 
 const LANG_KEY = "demo-lang";
@@ -20,6 +21,8 @@ const TEXTS = [["es", "textContent"], ["esAria", "ariaLabel"], ["esTitle", "titl
 let lang = "en";
 let startedAt = 0;
 let stale = null; // el documento que el iframe tenía antes de la última carga: ya no cuenta
+let waiting = null; // la espera de frame.js, si está
+let gaveUp = false;
 let fitted = null; // el documento al que ya se le corrigió la forma (ver fitRace)
 
 function pickLanguage() {
@@ -55,7 +58,10 @@ function setLanguage(next) {
 
 function start() {
   startedAt = performance.now();
+  gaveUp = false;
   loading.hidden = false;
+  waiting?.done(); // el idioma cambió antes de que arranque: vuelve a empezar
+  waiting = window.demoFrame?.wait($("stage"), "python") ?? null;
   stale = frame.contentDocument;
   frame.src = `${document.body.dataset.play}?lang=${lang}`;
 }
@@ -76,6 +82,8 @@ function press(action) {
 }
 
 function giveUp() {
+  gaveUp = true;
+  waiting?.fail();
   const link = document.createElement("a");
   link.href = document.querySelector(".links a").href;
   link.textContent = lang === "es" ? "Mirá la grabación en GitHub" : "Watch the recording on GitHub";
@@ -109,10 +117,12 @@ function everyFrame() {
   const inside = demo();
   if (inside) {
     loading.hidden = true;
+    waiting?.done();
+    waiting = null;
     fitRace(inside);
     inside.onbeforeunload = null; // pygbag pregunta "¿seguro que te vas?" al salir: acá no hay nada que perder
     mirrorPanel(inside);
-  } else if (!loading.querySelector("a") && performance.now() - startedAt > GIVE_UP_MS) {
+  } else if (!gaveUp && performance.now() - startedAt > GIVE_UP_MS) {
     giveUp();
   }
   requestAnimationFrame(everyFrame);
@@ -140,15 +150,17 @@ addEventListener("keydown", (event) => {
   press(action);
 });
 
-$("lang").addEventListener("click", () => {
-  const next = lang === "es" ? "en" : "es";
+function chooseLanguage(next) {
   try {
     localStorage.setItem(LANG_KEY, next);
   } catch {
     // sin localStorage: el idioma dura hasta recargar
   }
   setLanguage(next);
-});
+}
+
+$("lang").addEventListener("click", () => chooseLanguage(lang === "es" ? "en" : "es"));
+addEventListener("demo:lang", (event) => chooseLanguage(event.detail));
 
 setLanguage(pickLanguage());
 requestAnimationFrame(everyFrame);

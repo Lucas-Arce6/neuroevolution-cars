@@ -5,6 +5,7 @@ import shutil
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")  # nunca abrir ventana en los tests
 
+import numpy as np
 import pygame
 import pytest
 
@@ -98,5 +99,7 @@ def test_a_take_without_frames_is_an_error(tmp_path):
 def test_the_preview_has_the_size_link_previews_ask_for_and_its_text_fits():
     image = record.preview_image(CFG, generation=2, seconds=0.2)
     assert image.get_size() == record.PREVIEW_SIZE == (1200, 630)
-    # Contra el borde derecho solo hay color de panel: ningún renglón se sale de la imagen.
-    assert all(image.get_at((1190, y))[:3] == theme.PANEL for y in range(630))
+    # Contra el borde derecho solo hay pasto: ningún renglón se sale de la imagen.
+    edge = np.array([image.get_at((1190, y))[:3] for y in range(630)])
+    assert np.abs(edge - record.LAWN[0]).max() <= 1  # al achicarla, un tono puede correrse en uno
+    assert theme.GRASS not in record.LAWN  # el pasto de la ventana de train.py quedó como estaba

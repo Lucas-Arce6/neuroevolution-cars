@@ -16,7 +16,8 @@ physics, same start. The only thing that changed is the 74 numbers inside each b
 
 **[▶ Watch it learn in your browser](https://lucas-arce6.github.io/neuroevolution-cars/)**: the real Python code, running in
 WebAssembly. Nothing to install. A car that already learned drives along from the first second, so
-you can see where the other 200 are heading. Press T for turbo.
+you can see where the other 200 are heading. Pick any of the 30 generations of my training run and
+it races again, live.
 
 ## What it does
 
@@ -110,20 +111,25 @@ time on slower computers:
 - **Paint what doesn't move once.** The track, the checkpoints and the cars that are out of the
   race become one backdrop, converted to the screen's pixel format. Each frame copies it and
   draws only the cars still racing. A test checks the result matches the original renderer.
-- **Draw each label once.** The panel draws about 45 texts per frame and almost none change
-  between frames, so each rendered text is kept and reused.
+- **Draw each label once.** The panel drew about 45 texts per frame and almost none changed
+  between frames, so each rendered text is kept and reused. (Today the page around the race writes
+  them: Python only draws the track.)
 - **Two clocks.** The race always steps 1/60 s at a time. If a frame comes late, the race takes
   two steps and the screen draws once, so it keeps real time on a slower computer and the
   results don't change.
 
-There are no processes in a browser, so turbo runs on one core there. Around generation 10 a
-generation took about 22 s in turbo, against 46 s watching it live (45 s of race and a short
-pause).
+A visitor who stays half a minute would only see generation 1 crash, and training has to run on one
+core there: a browser has no processes. So the page skips the wait in two ways:
 
-A visitor who stays half a minute would only see generation 1 crash. So the champion of
-generation 17 starts with them, in yellow: it doesn't compete or breed, it just shows what a trained
-brain looks like. The page around the race (`web/page/`) has the explanation in English and Spanish,
-and buttons for phones, which have no keys.
+- **Any generation, right away.** The page keeps the scoreboard of my training run (how far each of
+  the 200 cars got in each of the 30 generations, 8 KB compressed), not the 6,000 brains (3.5 MB).
+  With the same seed and the same scores, the genetic algorithm breeds exactly the same children, so
+  the page can rebuild generation 20 without racing the 19 before it. A test checks they drive the same.
+- **A car that already learned.** The champion of generation 17 starts with them, in yellow: it doesn't
+  compete or breed, it just shows what a trained brain looks like.
+
+The page around the race (`web/page/`) is in English and Spanish. It draws the leader's network, the
+generations and the buttons; Python runs the race and tells it what is going on.
 
 ## Run it
 
@@ -177,7 +183,7 @@ python champion.py --set max_speed=360          # same brain, faster car: it cra
 | `autos/lang.py` | The texts on screen, in English |
 | `train.py`, `champion.py`, `overfit.py`, `drive.py`, `watch.py` | The programs |
 | `record.py` | Renders the GIFs in this README with the same drawing code (needs ffmpeg) |
-| `web/` | The browser version (`main.py`), the page around it (`page/`) and the build with pygbag (`build.py`) |
+| `web/` | The browser version (`main.py`), the scoreboard of the training run (`tape.py`), the page around it (`page/`) and the build with pygbag (`build.py`) |
 | `champions/` | Two saved champions: generation 29 (the overfitted one) and generation 17 |
 | `docs/` | Design document, stage plans and code tours (in Spanish) |
 | `tests/` | 302 tests with pytest |
@@ -232,8 +238,9 @@ entera. Es sobreajuste: se aprendió su pista en vez de aprender a manejar. Un f
 la población aprendió más lento.
 
 **Probalo sin instalar nada:** [la demo web](https://lucas-arce6.github.io/neuroevolution-cars/) es el mismo código de Python corriendo
-en el navegador (WebAssembly), con un auto ya entrenado que larga con los demás y un botón para
-verla en castellano. Para que no fuera en cámara lenta, medí cuánto tardaba cada
+en el navegador (WebAssembly), con un auto ya entrenado que larga con los demás. Podés elegir
+cualquiera de las 30 generaciones de mi entrenamiento y verla correr de nuevo, en castellano o en
+inglés. Para que no fuera en cámara lenta, medí cuánto tardaba cada
 parte del dibujo y pinté una sola vez lo que no se mueve: dibujar cada cuadro pasó de 22 a
 3,3 ms.
 
@@ -247,5 +254,6 @@ código con tests, y un agente revisor independiente revisó cada etapa.
 
 ## License
 
-[MIT](LICENSE). The bundled font, Barlow (`autos/fonts/`), is by The Barlow Project
-Authors under the [SIL Open Font License 1.1](autos/fonts/OFL.txt).
+[MIT](LICENSE). The bundled fonts, Barlow (`autos/fonts/`) by The Barlow Project Authors and
+Archivo (`web/page/fonts/`) by The Archivo Project Authors, are under the
+[SIL Open Font License 1.1](autos/fonts/OFL.txt).

@@ -162,7 +162,8 @@ class Train:
             state = BETWEEN
         else:
             state = RACING
-        generation = self.evolution.generation - (1 if state == BETWEEN else 0)
+        # Con la tanda terminada todavía en pantalla (también en pausa), la que se ve es la anterior.
+        generation = self.evolution.generation - (1 if self.finished is not None else 0)
         return EvolutionHud(
             generation=generation,
             n_cars=len(race.cars),

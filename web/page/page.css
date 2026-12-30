@@ -1,342 +1,286 @@
-/* La página que rodea la demo: la misma hoja de tiempos del panel, extendida a toda la página.
-   El fondo es el color del panel (theme.PANEL), así la carrera es lo único con color. */
+/* "La pista pintada en el pasto de la página": el fondo es el color del proyecto en el portfolio,
+   cortado a franjas como una cancha. Python dibuja la pista con ese mismo pasto (LAWN en main.py), así
+   que no hay un recuadro: el circuito está en la página. Las franjas de afuera siguen a las de adentro
+   porque salen de la misma cuenta (--s, el ancho de una franja).
+
+   - Dos letras, dos voces. Archivo es la página. Barlow, la de los carteles de ruta, es la carrera: lo
+     que está pintado en el pasto, la red y la tira de generaciones.
+   - Azul: el que va primero, y lo que suma en su red. Naranja: lo que resta. Amarillo: el ya entrenado. */
+
 @font-face {
-  font-family: "Barlow";
-  src: url("Barlow-Medium.ttf") format("truetype");
+  font-family: Barlow;
+  src: url("fonts/Barlow-Medium.ttf") format("truetype");
   font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Archivo;
+  src: url("fonts/Archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-display: swap;
 }
 
 :root {
-  --panel: #eceff1;
+  --room: #2f4c27; /* el color del proyecto en el portfolio */
+  --stripe: #35552c;
+  --chalk: #f3fbf7; /* lo que se escribe sobre el pasto */
+  --panel: #eceff1; /* la hoja de tiempos: los colores de autos/theme.py */
   --ink: #1f2428;
-  --soft: #545d64;
-  --rule: #cdd3d8;
-  --grass: #5a7a48;
-  --link: #14539c;
-  /* La carrera entra entera en la pantalla. */
-  --stage: min(100%, 1280px, max(720px, (100vh - 190px - var(--frame-bar, 0px)) * 1.6));
-}
+  --ink-soft: #566067;
+  --leader: #257de0;
+  --adds: #257de0;
+  --takes: #c8661a;
+  --pace: #f5c518;
+  --field: #d4d9dd;
 
-* {
-  box-sizing: border-box;
+  --bar: var(--frame-bar, 0px); /* la barra del portfolio, si está */
+  --band: 48px; /* los botones de abajo de la pista; mientras carga, lo que falta */
+  --side: max(clamp(18px, 2.8vw, 44px), (100vw - 1560px) / 2);
+  /* La pista: lo más grande que deje la pantalla, con la tira de generaciones a la vista. */
+  --fits: clamp(min(45vw, 600px), (100svh - var(--bar) - 266px) * 940 / 800, min(52vw, 880px));
+  --s: calc(var(--fits) * 56 / 940);
+  --left: calc(var(--side) - var(--s) * 0.75); /* el circuito empieza a una franja del borde de su dibujo */
+  --sans: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --race: Barlow, "Helvetica Neue", Arial, sans-serif;
+
+  background: var(--room);
+  color: var(--chalk);
+  color-scheme: dark;
+  scrollbar-color: color-mix(in srgb, var(--chalk) 45%, var(--room)) var(--room);
 }
+@supports (width: round(down, 1px, 1px)) {
+  /* Franjas de píxeles enteros: si no, sus bordes quedan borrosos. */
+  :root {
+    --s: round(down, var(--fits) * 56 / 940, 1px);
+    --left: round(down, var(--side) - var(--s) * 0.75, 1px);
+  }
+}
+/* La barra del portfolio ya trajo Archivo: la de acá no se vuelve a bajar. */
+[data-framed] { --sans: "Archivo Frame", Archivo, "Helvetica Neue", Arial, sans-serif; }
+
+* { box-sizing: border-box; }
+/* Sin esto, el `display` de una clase le gana al atributo `hidden`. */
+[hidden] { display: none !important; }
 
 body {
-  margin: 0 auto;
-  padding: 24px clamp(16px, 3vw, 40px) 56px;
-  max-width: 1360px;
+  margin: 0;
+  font: 400 17px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+p { margin: 0; text-wrap: pretty; }
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; text-underline-offset: 4px; }
+h1, h2 { margin: 0; font-weight: 620; font-stretch: 112%; letter-spacing: -0.022em; line-height: 1.05; text-wrap: balance; }
+h2 { font-size: clamp(22px, 1.9vw, 28px); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--chalk); outline-offset: 3px; border-radius: 6px; }
+
+/* --- La sala: todo el pasto -------------------------------------------------------------------- */
+.room {
+  --track: calc(var(--s) * 940 / 56);
+  overflow: clip;
+  background: linear-gradient(90deg, var(--room) 50%, var(--stripe) 0) var(--left) 0 / calc(var(--s) * 2) 100%;
+}
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 10px var(--side) 0;
+}
+.wordmark { font-size: 18px; font-weight: 680; font-stretch: 112%; letter-spacing: -0.01em; }
+.byline { display: flex; flex-wrap: wrap; gap: 0 20px; margin-right: auto; }
+.lang { min-height: 44px; margin-right: -10px; padding: 0 10px; border: 0; background: none; cursor: pointer; }
+.lang:hover { text-decoration: underline 2px; text-underline-offset: 6px; }
+/* Con la barra del portfolio arriba (frame.js), lo que ella ya tiene no se repite. */
+[data-framed] .masthead { display: none; }
+
+main {
+  display: grid;
+  grid-template:
+    "race intro" auto
+    "race sheet" 1fr
+    "climb climb" auto / var(--track) minmax(0, 1fr);
+  column-gap: clamp(28px, 3.4vw, 60px);
+  padding: 0 var(--side) 0 var(--left);
+}
+
+.intro { grid-area: intro; position: relative; z-index: 1; padding-top: clamp(18px, 5vh, 52px); }
+h1 { font-size: clamp(33px, 5.6vw - 19px, 62px); }
+.lead { max-width: 50ch; margin-top: 14px; }
+
+/* --- La pista ------------------------------------------------------------------------------------ */
+.race { grid-area: race; isolation: isolate; } /* la espera tapa la pista, no lo que está escrito arriba */
+.stage { position: relative; aspect-ratio: 940 / 800; }
+.stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+/* Con la espera, la pista de la grabación cae justo donde después va la de verdad, y los renglones de
+   la espera, sobre los botones (--film-height la lee frame.js). */
+.film { --film-height: calc(var(--track) * 800 / 940); position: absolute; inset: 0 0 calc(-1 * var(--band)); pointer-events: none; }
+/* Pintado en el pasto de adentro del circuito, como un número de cancha. */
+.painted { position: absolute; left: 21.5%; top: 59%; font-family: var(--race); font-weight: 500; line-height: 1.12; pointer-events: none; }
+.which { font-size: calc(var(--track) * 0.072); letter-spacing: -0.01em; }
+.racing, .clock { font-size: max(15px, var(--track) * 0.03); }
+.clock { opacity: 0.86; }
+.tag {
+  position: absolute;
+  padding: 1px 7px 2px;
+  border-radius: 4px;
+  background: var(--pace);
+  color: var(--ink);
+  font: 500 max(13px, calc(var(--track) * 0.019)) / 1.3 var(--race);
+  white-space: nowrap;
+  translate: -50% calc(-100% - 14px);
+  pointer-events: none;
+}
+.loading { position: absolute; left: 21.5%; top: 59%; max-width: 24ch; }
+
+/* --- Qué es cada auto, y los botones -------------------------------------------------------------- */
+.under { display: flex; align-items: center; min-height: var(--band); gap: 8px 24px; padding-left: calc(var(--side) - var(--left)); }
+.waiting .under { visibility: hidden; } /* ahí está lo que dice la espera */
+.legend { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-right: auto; font-size: 15px; line-height: 1.3; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.car { flex: none; width: 9px; height: 17px; border-radius: 3px; background: var(--field); }
+.car.leader { background: var(--leader); box-shadow: 0 0 0 1.5px #fff; }
+.car.out { background: #9aa1a6; opacity: 0.55; }
+.controls { display: flex; gap: 8px; }
+.controls button, .button {
+  display: inline-block;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 44px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.controls button { padding-inline: 14px; line-height: 40px; }
+#pause { min-width: 6.2em; }
+:is(.controls button, .button):hover { background: rgb(243 251 247 / 0.14); }
+.controls [aria-pressed="true"] { background: var(--chalk); color: var(--room); box-shadow: none; }
+.controls [aria-pressed="true"]:hover { background: #fff; }
+.controls button:disabled { opacity: 0.5; cursor: default; }
+
+/* --- La red del que va primero --------------------------------------------------------------------- */
+.sheet {
+  grid-area: sheet;
+  display: flex;
+  flex-direction: column;
+  max-width: 760px;
+  margin-top: clamp(16px, 3vh, 28px);
+  padding: 16px 20px 14px;
+  border-radius: 4px;
   background: var(--panel);
   color: var(--ink);
-  font: 500 17px/1.5 "Barlow", "Bahnschrift", "Segoe UI", sans-serif;
 }
+.sheet h2 { font-size: 20px; font-weight: 600; font-stretch: 104%; letter-spacing: -0.01em; }
+.brain { flex: 1 1 200px; min-height: 200px; width: 100%; margin: 6px 0; font: 500 15px var(--race); }
+.brain .soft { fill: var(--ink-soft); }
+.brain .strong { font-size: 1.27em; }
+.brain circle { stroke: #8a9399; stroke-width: 1.5; }
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; color: var(--ink-soft); font-size: 15px; }
+.key i { width: 20px; height: 4px; border-radius: 2px; }
+.key i + span + i { margin-left: 8px; }
+.key span:last-child { margin-left: 8px; }
+.adds { background: var(--adds); }
+.takes { background: var(--takes); }
 
-a {
-  color: var(--link);
-  text-underline-offset: 3px;
+/* --- El gesto: las 30 generaciones ------------------------------------------------------------------ */
+.climb {
+  grid-area: climb;
+  display: grid;
+  grid-template-columns: minmax(230px, 0.31fr) 1fr;
+  gap: 0 clamp(28px, 3.4vw, 60px);
+  padding: 20px 0 18px calc(var(--side) - var(--left));
 }
-
-a:focus-visible,
-button:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 2px;
-}
-
-.top,
-main {
-  width: var(--stage);
-  margin: 0 auto;
-}
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  gap: 40px;
-  margin-bottom: 18px;
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(30px, 3.2vw, 42px);
-  font-weight: 500;
-  line-height: 1.08;
-}
-
-.lead {
-  margin: 8px 0 0;
-  max-width: 68ch;
-  color: var(--soft);
-}
-
-.links {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-}
-
-.by {
-  margin: 6px 0 2px;
-  font-size: 20px;
-  line-height: 1.2;
-}
-
-.lang {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--soft);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-/* Con la barra del portfolio arriba (frame.js), lo que ella ya tiene no se repite. */
-[data-framed] .links,
-[data-framed] .loading {
-  display: none;
-}
-
-/* --- La carrera --- */
-.stage {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 8 / 5;
-  background: var(--grass);
-}
-
-.stage iframe {
+.climb-words p { margin-top: 8px; font-size: 16px; line-height: 1.42; }
+.climb-words .read { min-height: 2.8em; font: 500 17px/1.4 var(--race); }
+.chart { position: relative; height: 172px; margin: 0 0 24px 46px; }
+.chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart span { position: absolute; font: 500 15px/1 var(--race); white-space: nowrap; }
+.chart .laps { right: calc(100% + 8px); translate: 0 50%; }
+.chart .number { top: calc(100% + 8px); translate: -50% 0; }
+/* La perilla mide lo mismo que una columna: es el recuadro que la elige. */
+.chart input {
+  -webkit-appearance: none;
+  appearance: none;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border: 0;
-}
-
-.loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
   margin: 0;
-  padding: 24px;
-  background: var(--grass);
-  color: #fff;
-  font-size: 20px;
-  text-align: center;
-}
-
-.loading a {
-  color: inherit;
-}
-
-.loading[hidden],
-.panel {
-  display: none;
-}
-
-.under {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px 40px;
-  margin-top: 14px;
-}
-
-.legend {
-  display: grid;
-  gap: 4px;
-  max-width: 64ch;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.legend li {
-  display: grid;
-  grid-template-columns: 24px 1fr;
-  gap: 10px;
-}
-
-/* Un auto visto desde arriba, con su parabrisas: el mismo dibujo que en la pista. Su color va en
-   el HTML (--paint): esta hoja es la misma en las demos de los dos proyectos de autos. */
-.car {
-  height: 12px;
-  margin-top: 5px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, transparent 58%, #1e2a36 58% 74%, transparent 74%) var(--paint);
-}
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.controls button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 4px 14px 4px 6px;
-  border: 1px solid var(--soft);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--ink);
-  font: inherit;
-  font-size: 16px;
+  background: none;
   cursor: pointer;
+  touch-action: pan-y; /* con el dedo, para arriba y para abajo sigue moviendo la página */
+}
+.chart input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.chart input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: calc(100% / var(--columns, 30));
+  height: 100%;
+  border: 1.5px solid var(--chalk);
+  border-radius: 4px;
+  background: rgb(243 251 247 / 0.1);
+}
+.chart input::-moz-range-track { height: 100%; background: none; }
+.chart input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: calc(100% / var(--columns, 30));
+  height: 100%;
+  border: 1.5px solid var(--chalk);
+  border-radius: 4px;
+  background: rgb(243 251 247 / 0.1);
 }
 
-.controls button:hover {
-  border-color: var(--ink);
-  background: #f7f9fa;
-}
-
-.controls button:active {
-  background: var(--rule);
-}
-
-kbd {
-  min-width: 28px;
-  padding: 2px 8px;
-  border: 1px solid var(--soft);
-  border-radius: 5px;
-  font: inherit;
-  font-size: 14px;
-  text-align: center;
-}
-
-/* --- Lo que se lee --- */
-.notes {
+/* --- Qué medí y cómo está hecho ---------------------------------------------------------------------- */
+.about {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) 4fr;
-  gap: 0 32px;
-  margin-top: 40px;
+  grid-template-columns: 1fr 1.9fr;
+  gap: clamp(32px, 5vh, 52px) clamp(28px, 3.4vw, 60px);
+  padding: clamp(40px, 8vh, 84px) var(--side) clamp(48px, 9vh, 92px);
 }
+.about p { max-width: 62ch; font-size: 18px; line-height: 1.55; }
+.about p + p { margin-top: 14px; }
+.about .ways-out { display: flex; flex-wrap: wrap; gap: 10px; max-width: none; margin-top: 26px; }
 
-.notes > * {
-  margin: 0;
-  padding: 18px 0;
-  border-top: 1px solid var(--rule);
-}
-
-.notes h2 {
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.notes p {
-  max-width: 72ch;
-  margin: 0 0 10px;
-}
-
-.notes ul {
-  padding-left: 0;
-  list-style: none;
-}
-
-/* --- El celular acostado: la carrera entra entera a lo alto y el panel se copia abajo --- */
-@media (max-height: 500px) and (min-width: 761px) {
-  :root {
-    --stage: min(100%, max(480px, 160vh));
-  }
-
-  .top,
-  .under,
-  .notes {
-    width: min(100%, 720px);
-    margin-inline: auto;
-  }
-
+/* --- Tablet: una sola columna -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  :root { --fits: min(100vw, 720px); --side: clamp(16px, 4vw, 36px); --left: calc((100vw - var(--s) * 940 / 56) / 2); }
   main {
-    width: 100%;
+    grid-template: "intro" auto "race" auto "climb" auto "sheet" auto / minmax(0, 1fr);
+    padding: 0;
   }
-
-  .stage {
-    width: var(--stage);
-    margin: 0 auto;
-  }
-
-  .panel {
-    display: block;
-    width: 340px;
-    margin: 16px auto 0;
-  }
+  .intro { padding: clamp(16px, 3vh, 32px) var(--side) 0; }
+  .stage { width: var(--track); margin-left: var(--left); }
+  .under { padding: 0 var(--side); }
+  /* La tira va antes que sus textos: así entra en la primera pantalla de un celular. */
+  .climb { grid-template-columns: 1fr; padding: 24px var(--side) 0; }
+  .climb-words { display: contents; }
+  .climb-words p { order: 2; }
+  .climb-words .read { order: 1; min-height: 0; margin: 0; }
+  .chart { margin-block: 14px 36px; }
+  .sheet { width: calc(100% - 2 * var(--side)); max-width: none; height: 380px; margin: 28px var(--side) 0; }
+  .about { grid-template-columns: 1fr; gap: 14px; }
+  .about h2:not(:first-child) { margin-top: 28px; }
 }
 
-/* --- El celular: la pista a todo el ancho y el panel abajo, en grande --- */
-@media (max-width: 760px) {
-  :root {
-    --stage: 100%;
-  }
-
-  .top {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .links {
-    flex-flow: row wrap;
-    align-items: baseline;
-    gap: 4px 18px;
-  }
-
-  .by {
-    flex-basis: 100%;
-    margin: 0;
-  }
-
-  .stage {
-    aspect-ratio: 940 / 800; /* solo la pista: el panel se copia abajo (page.js) */
-    margin: 0 calc(-1 * clamp(16px, 3vw, 40px));
-  }
-
-  .stage iframe {
-    inset: 0 auto auto 0;
-    width: calc(100% * 1280 / 940);
-  }
-
-  .under {
-    flex-direction: column;
-  }
-
-  .controls {
-    justify-content: flex-start;
-  }
-
-  .controls button {
-    min-height: 44px;
-    padding: 4px 14px;
-  }
-
-  .controls kbd {
-    display: none;
-  }
-
-  .panel {
-    display: block;
-    width: 100%;
-    margin-top: 16px;
-  }
-
-  .notes {
-    display: block;
-    margin-top: 24px;
-  }
-
-  .notes h2 {
-    padding-bottom: 6px;
-  }
-
-  .notes h2 + * {
-    padding-top: 0;
-    border-top: 0;
-  }
+/* --- Celular: la pista de borde a borde y, en la misma pantalla, las generaciones -------------------------- */
+@media (max-width: 600px) {
+  :root { --band: 82px; }
+  .lead { margin-top: 8px; font-size: 16px; line-height: 1.42; }
+  .under { flex-wrap: wrap; align-content: start; padding-top: 6px; }
+  .controls { order: -1; }
+  .legend { font-size: 14.5px; column-gap: 14px; }
+  .chart { height: 140px; margin-left: 62px; }
+  .race { margin-top: -10px; } /* arriba del circuito hay pasto de sobra */
+  .climb-words p { font-size: 15.5px; }
+  .sheet { padding: 14px 14px 12px; }
+  .brain { font-size: clamp(13px, 4vw, 15px); }
+  .about p { font-size: 17px; }
 }

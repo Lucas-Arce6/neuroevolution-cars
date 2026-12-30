@@ -1,9 +1,12 @@
-"""Tests de la demo web: el reloj de la carrera y lo que se empaqueta para el navegador."""
+"""Tests de la demo web: el reloj de la carrera, elegir una generación, lo que Python le cuenta a la
+página y lo que se empaqueta para el navegador. La página, en test_p01_page.py."""
 
 import importlib.util
+import json
 import os
-import re
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")  # nunca abrir ventana en los tests
 
@@ -11,12 +14,20 @@ import numpy as np
 import pygame
 import pytest
 
+from autos import theme
 from autos.config import Config
+from autos.race import Race
+from autos.render import STRIPE_WIDTH
 from autos.storage import load_champion
 from autos.track import Track
 from train import Train
 
 WEB = Path(__file__).resolve().parent.parent / "web"
+sys.path.insert(0, str(WEB))  # main.py importa a su vecino, tape.py
+
+import tape
+
+import record
 
 
 def load(name: str):
@@ -65,7 +76,7 @@ def test_a_long_freeze_does_not_pile_up_steps_forever():
 
 def test_the_web_package_has_only_what_the_browser_runs(tmp_path):
     copied = build.stage(tmp_path / "app")
-    assert "main.py" in copied and "train.py" in copied
+    assert {"main.py", "train.py", "tape.py", "training.json"} <= set(copied)
     assert "autos/fonts/Barlow-Medium.ttf" in copied and "autos/brain.py" in copied
     assert [n for n in copied if n.startswith("champions/")] == ["champions/parque-gen17.npz"]
     assert not any(name.startswith(("tests/", "docs/", "web/")) for name in copied)
@@ -80,11 +91,6 @@ def test_staging_again_keeps_pygbag_cache_and_drops_old_files(tmp_path):
     build.stage(app)
     assert (app / "build" / "web-cache").is_dir()
     assert not (app / "viejo.py").exists()
-
-
-def test_the_web_panel_does_not_offer_esc():
-    assert ["Esc"] not in [caps for caps, _ in main.WEB_KEYS]
-    assert len(main.WEB_KEYS) == len(main.KEYS) - 1
 
 
 def test_staging_never_empties_a_folder_that_is_not_a_demo(tmp_path):
@@ -150,20 +156,183 @@ def test_the_trained_car_does_not_change_the_evolution():
     assert np.array_equal(alone.race.brains.hidden_w, escorted.race.brains.hidden_w)
 
 
-def test_the_label_never_covers_the_panel():
-    _, pace = small_demo()
-    surface = pygame.Surface((pace.cfg.window_width, pace.cfg.window_height))
-    edge = pace.cfg.window_width - pace.cfg.panel_width
-    pace.race.cars.x[0], pace.race.cars.y[0] = edge - 12, 6
-    pace.draw(surface)
-    painted = pygame.surfarray.array3d(surface)[edge + 4 :, :, :]
-    assert not painted.any()
+# --- El cuaderno del entrenamiento ------------------------------------------------------------
 
 
-def test_without_a_page_the_demo_speaks_english_and_nobody_presses_buttons():
+@pytest.fixture(scope="module")
+def notes():
+    return tape.read()
+
+
+@pytest.fixture(scope="module")
+def course():
+    cfg = Config(workers=1)
+    return Track.from_name(cfg.track_name, cfg), cfg
+
+
+def test_the_tape_tells_the_numbers_of_the_readme(notes, course):
+    track, cfg = course
+    assert notes.shape == (cfg.generations, cfg.n_cars)
+    lapped = (notes >= track.n_samples).sum(axis=1)
+    assert lapped[0] == 0 and lapped[19] == 155
+    assert json.loads(tape.TAPE.read_text(encoding="utf-8"))["lap"] == track.n_samples
+
+
+@pytest.mark.parametrize("generation", [1, 20])
+def test_a_generation_from_the_tape_drives_like_it_did_in_the_training(notes, course, generation):
+    # Solo con los puntajes anotados nacen los mismos cerebros: corren igual. Con los 30 primeros
+    # alcanza. Se perdona alguno: en otra compu, la última cifra de una cuenta puede cambiar un choque.
+    track, cfg = course
+    brains = tape.evolution_at(generation, notes, track, cfg).race.brains
+    race = Race(brains.select(np.arange(30)), track, cfg)
+    race.run()
+    same = race.result().progress == notes[generation - 1][:30]
+    assert same.sum() >= 27
+
+
+def test_the_tape_follows_the_same_evolution(notes, course):
+    # Armar la 3 es lo mismo que armar la 2 y cerrarla con sus puntajes: el sorteo sigue donde estaba.
+    track, cfg = course
+    second, third = (tape.evolution_at(g, notes, track, cfg) for g in (2, 3))
+    result = second.race.result()
+    result.progress = notes[1]
+    second.close_generation(result)
+    assert second.generation == third.generation == 3
+    assert np.array_equal(second.race.brains.output_w, third.race.brains.output_w)
+
+
+@pytest.mark.parametrize("generation", [0, 32])
+def test_there_is_no_generation_outside_the_tape(notes, course, generation):
+    with pytest.raises(ValueError, match="no hay generación"):
+        tape.evolution_at(generation, notes, *course)
+
+
+# --- La demo y la página, por teléfono ----------------------------------------------------------
+
+
+@pytest.fixture
+def play():
+    """La demo con una página de mentira. `play(segundos, "pedidos")` devuelve esa página."""
+    cfg = Config(workers=1)
+    window = SimpleNamespace()
+    screen = pygame.Surface((cfg.window_width - cfg.panel_width, cfg.window_height))
+    pygame.display.init()
+    pygame.display.set_mode(screen.get_size())
+    demo = main.Demo(pygame.display.get_surface(), cfg, main.Page(window))
+
+    def run(seconds: float = 0.0, actions: str = ""):
+        window.demoActions = actions
+        for _ in range(max(1, round(seconds / DT))):
+            demo.frame(DT)
+        told = {name: json.loads(getattr(window, name)) for name in main_told}
+        return SimpleNamespace(demo=demo, window=window, **told)
+
+    main_told = ("demoState", "demoBrain", "demoProgress")
+    yield run
+    theme.GRASS, theme.GRASS_STRIPE = GRASS
+
+
+GRASS = theme.GRASS, theme.GRASS_STRIPE
+
+
+def test_the_demo_tells_the_page_how_the_race_goes(play):
+    seen = play(1.0)
+    state = seen.demoState
+    assert seen.window.demoReady is True and seen.window.demoActions == ""
+    assert (state["generation"], state["time"], state["over"]) == (1, 1.0, False)
+    assert state["alive"] == int(seen.demo.session.race.cars.alive.sum())
+    assert [len(state[name]) for name in ("inputs", "hidden", "decision", "pace")] == [6, 8, 2, 2]
+    assert np.array(seen.demoBrain["hidden"]).shape == (8, 6)
+    assert np.array(seen.demoBrain["output"]).shape == (2, 8)
+    assert len(seen.demoProgress["progress"]) == 200
+
+
+def test_the_page_can_ask_for_any_generation(play):
+    seen = play(0.5, "20")
+    assert seen.demoState["generation"] == seen.demoProgress["generation"] == 20
+    assert seen.demoState["time"] == 0.5 and seen.demoState["alive"] > 150
+    assert play(0.1, "1").demoState["generation"] == 1
+    assert play(0.1, "0 99 -3 hola").demoState["generation"] == 1  # lo que no existe, no hace nada
+
+
+def test_a_generation_born_in_this_visit_can_be_seen_again(play, notes):
+    # Después de la última anotada, la evolución sigue: de esas se guardan los cerebros.
+    demo = play(0.1, "30").demo
+    last = len(notes)
+    for generation in (last + 1, last + 2):
+        result = demo.session.race.result()
+        result.progress = notes[-1]
+        demo.session.close_generation(result)
+        assert play(0.1).demoState["generation"] == generation
+    born = demo.session.race.brains
+    assert play(0.1, "5").demoState["generation"] == 5
+    assert play(0.1, str(last + 2)).demoState["generation"] == last + 2
+    assert demo.session.race.brains is born
+
+
+def test_the_children_of_a_generation_born_here_are_always_the_same(play, notes):
+    # Con los cerebros solos no alcanza: el sorteo también tiene que volver a donde estaba.
+    demo = play(0.1, "30").demo
+    last = len(notes)
+
+    def close():
+        result = demo.session.race.result()
+        result.progress = notes[-1]
+        demo.session.close_generation(result)
+        play(0.1)
+        return demo.session.race.brains.output_w
+
+    close()
+    close()
+    children = close()  # la 33
+    assert play(0.1, str(last + 2)).demoState["generation"] == last + 2
+    assert np.array_equal(close(), children)
+
+
+def test_after_a_generation_of_the_tape_comes_the_next_one_of_the_tape(play, notes, course):
+    # Aunque en esta compu algún auto llegue a otro lado (acá, todos: recién largan).
+    demo = play(0.1, "20").demo
+    stats = demo.session.close_generation()
+    assert stats.lapped == 155
+    expected = tape.evolution_at(21, notes, *course).race.brains
+    assert np.array_equal(demo.session.race.brains.output_w, expected.output_w)
+
+
+def test_pause_stops_the_clock_and_sensors_come_and_go(play):
+    before = play(0.5)
+    paused = play(0.5, "pause").demoState
+    assert paused["paused"] and paused["time"] == before.demoState["time"] and paused["sensors"]
+    assert not play(0.1, "pause sensors").demoState["sensors"]
+
+
+def test_when_everybody_is_out_the_page_gets_the_last_word(play):
+    # El último aviso trae hasta dónde llegó cada uno: con eso la página cambia la columna anotada.
+    seen = play(0.1)
+    race = seen.demo.session.race
+    while not race.done:
+        race.step()
+    seen = play(DT)
+    assert seen.demoState["over"] and seen.demoProgress["over"]
+    assert seen.demoProgress["progress"] == race.result().progress.tolist()
+    assert seen.demoState["generation"] == 1  # hasta que larguen los hijos, sigue siendo la 1
+    assert play(DT, "pause").demoState["generation"] == 1  # y en pausa también
+
+
+def test_the_track_is_painted_on_the_color_of_the_page(play):
+    css = (build.PAGE / "page.css").read_text(encoding="utf-8")
+    assert record.LAWN == (main.LAWN, main.LAWN_STRIPE)  # la imagen que se comparte, igual
+    for name, color in {"--room": main.LAWN, "--stripe": main.LAWN_STRIPE}.items():
+        assert f"{name}: #{bytes(color).hex()};" in css
+    screen = play(DT).demo.screen
+    assert tuple(screen.get_at((10, 10)))[:3] == main.LAWN
+    assert tuple(screen.get_at((STRIPE_WIDTH + 10, 10)))[:3] == main.LAWN_STRIPE
+
+
+def test_without_a_page_nobody_presses_buttons():
     page = main.Page()
-    assert page.language() == "en" and page.actions() == ""
-    page.ready()  # no hay página a quién avisarle: no hace nada
+    assert page.actions() == []
+    page.tell("demoState", {})  # no hay página a quién contarle: no hace nada
+    page.ready()
 
 
 # --- La página que rodea la carrera ------------------------------------------------------------
@@ -175,7 +344,7 @@ def test_the_page_and_the_race_end_up_in_one_folder(tmp_path):
     (play / "index.html").write_text("la carrera")
     files = build.assemble(play, tmp_path / "site")
     assert {"index.html", "page.css", "page.js", "preview.png", "play/index.html"} <= set(files)
-    assert "Barlow-Medium.ttf" in files
+    assert {"fonts/Barlow-Medium.ttf", "fonts/Archivo.woff2", "training.json"} <= set(files)
     assert build.assemble(play, tmp_path / "site") == files  # se rearma sin quejarse
 
 
@@ -188,50 +357,3 @@ def test_the_page_is_not_assembled_over_a_foreign_folder_or_without_a_race(tmp_p
     with pytest.raises(FileNotFoundError, match="no dejó la carrera"):
         build.assemble(tmp_path / "vacia", tmp_path / "site")
     assert (mine / "index.html").read_text() == "no borrar"
-
-
-def test_the_page_says_who_made_it_and_where_the_code_is():
-    html = (build.PAGE / "index.html").read_text(encoding="utf-8")
-    assert '<html lang="en">' in html and "Lucas Arce" in html
-    assert "https://github.com/Lucas-Arce6/neuroevolution-cars" in html
-    assert "https://www.linkedin.com/in/arce-lucas" in html
-    for tag in ("og:title", "og:description", "og:image", "og:url"):
-        assert f'property="{tag}"' in html
-
-
-def test_every_button_of_the_page_does_something_in_the_demo():
-    html = (build.PAGE / "index.html").read_text(encoding="utf-8")
-    buttons = set(re.findall(r'data-action="(.)"', html))
-    assert buttons and buttons <= set(main.KEY_ACTIONS.values())
-
-
-def test_the_page_fixes_the_shape_of_the_race_once_it_is_drawn():
-    # pygbag mide la carrera una sola vez al arrancar. Si el juego todavía no abrió su ventana, la
-    # deja cuadrada (franjas grises a los costados) hasta que alguien agranda el navegador.
-    script = (build.PAGE / "page.js").read_text(encoding="utf-8")
-    fit = script[script.index("function fitRace") :].split("\n}\n")[0]
-    assert 'dispatchEvent(new Event("resize"))' in fit
-    assert "fitRace(inside);" in script[script.index("function everyFrame") :]
-
-
-def test_online_the_page_wears_the_frame_of_the_portfolio():
-    # /frame.js lo publica el portfolio, en el mismo dominio: la barra de arriba y la espera. Va
-    # primero, para que la barra aparezca con la página. Si no está (en la compu, o en la copia de
-    # otro), queda el encabezado de siempre.
-    html = (build.PAGE / "index.html").read_text(encoding="utf-8")
-    project = re.search(r'property="og:url" content="https://[^/]+/([^/]+)/"', html)[1]
-    body = html[html.index("<body") :]
-    frame = f'<script src="/frame.js" data-project="{project}"></script>'
-    assert body.splitlines()[1].strip() == frame
-    script = (build.PAGE / "page.js").read_text(encoding="utf-8")
-    assert 'demoFrame?.wait($("stage"), "python")' in script
-    assert 'addEventListener("demo:lang", (event) => chooseLanguage(event.detail));' in script
-    css = (build.PAGE / "page.css").read_text(encoding="utf-8")
-    assert "[data-framed] .links," in css and "[data-framed] .loading" in css
-
-
-def test_the_language_button_speaks_to_the_demo():
-    script = (build.PAGE / "page.js").read_text(encoding="utf-8")
-    sent = re.search(r'press\(next === "es" \? "(.)" : "(.)"\)', script)
-    assert [main.LANGUAGE_ACTIONS[letter] for letter in sent.groups()] == ["es", "en"]
-    assert not set(main.LANGUAGE_ACTIONS) & set(main.KEY_ACTIONS.values())

@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import time
 from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -38,6 +39,7 @@ from autos import theme
 from autos.config import Config
 from autos.evolution import Evolution, ParallelRaces
 from autos.race import Race
+from autos.render import STRIPE_WIDTH
 from autos.render_evolution import EvolutionRenderer
 from autos.render_exam import CRASHED, ExamRenderer
 from autos.render_race import RaceRenderer
@@ -72,13 +74,17 @@ CHAMPIONS_TAKE = Take("champions-costanera.gif", fps=20, width=1100)
 PREVIEW = "preview.png"
 PREVIEW_SIZE = (1200, 630)  # la medida que piden las vistas previas de los links
 PREVIEW_MARGIN = 36  # aire entre la pista y el texto de la vista previa
+# El pasto de la demo web (web/main.py) y lo que ahí se escribe encima: la imagen que se comparte y el
+# video del portfolio son la misma pista que se ve al abrirla.
+LAWN = ((0x2F, 0x4C, 0x27), (0x35, 0x55, 0x2C))
+CHALK, CHALK_SOFT = (0xF3, 0xFB, 0xF7), (0xCF, 0xDC, 0xCB)
 PREVIEW_TEXT = (  # (renglón, tamaño de letra, color, espacio que deja arriba)
-    ("200 cars", 68, theme.INK, 0),
-    ("learn to drive", 68, theme.INK, 4),
-    ("A tiny neural network and a", 28, theme.INK_SOFT, 34),
-    ("genetic algorithm, written", 28, theme.INK_SOFT, 8),
-    ("from scratch in NumPy.", 28, theme.INK_SOFT, 8),
-    ("Lucas Arce", 28, theme.INK, 34),
+    ("200 cars", 68, CHALK, 0),
+    ("learn to drive", 68, CHALK, 4),
+    ("A tiny neural network and a", 28, CHALK_SOFT, 34),
+    ("genetic algorithm, written", 28, CHALK_SOFT, 8),
+    ("from scratch in NumPy.", 28, CHALK_SOFT, 8),
+    ("Lucas Arce", 28, CHALK, 34),
 )
 
 
@@ -167,6 +173,17 @@ def track_view(surface: pygame.Surface, cfg: Config) -> pygame.Surface:
     """Solo la pista (sin el panel de la derecha), como una copia aparte."""
     width = cfg.window_width - cfg.panel_width
     return surface.subsurface((0, 0, width, cfg.window_height)).copy()
+
+
+@contextmanager
+def mown(lawn: tuple) -> Iterator[None]:
+    """Mientras dura, el pasto se pinta de estos dos tonos (el de cada franja)."""
+    before = theme.GRASS, theme.GRASS_STRIPE
+    theme.GRASS, theme.GRASS_STRIPE = lawn
+    try:
+        yield
+    finally:
+        theme.GRASS, theme.GRASS_STRIPE = before
 
 
 def draw_chip(surface: pygame.Surface, text: str) -> pygame.Rect:
@@ -292,15 +309,20 @@ def preview_image(cfg: Config, generation: int = 12, seconds: float = 4.0) -> py
         race.step()
     canvas = pygame.Surface((cfg.window_width, cfg.window_height))
     leader = race.leader
-    RaceRenderer(canvas, track, cfg).draw_scene(
-        race.cars, leader, race.readings[leader], False, True
-    )
+    with mown(LAWN):
+        RaceRenderer(canvas, track, cfg).draw_scene(
+            race.cars, leader, race.readings[leader], False, True
+        )
     view = track_view(canvas, cfg)
+    # El pasto sigue a la derecha de la pista, con las mismas franjas, y ahí va el texto.
+    full_width = round(PREVIEW_SIZE[0] * view.get_height() / PREVIEW_SIZE[1])
+    lawn = pygame.Surface((full_width, view.get_height()))
+    for x in range(0, full_width, STRIPE_WIDTH):
+        lawn.fill(LAWN[x // STRIPE_WIDTH % 2], (x, 0, STRIPE_WIDTH, view.get_height()))
+    lawn.blit(view, (0, 0))
+    image = pygame.transform.smoothscale(lawn, PREVIEW_SIZE)
     height = PREVIEW_SIZE[1]
     width = round(view.get_width() * height / view.get_height())
-    image = pygame.Surface(PREVIEW_SIZE)
-    image.fill(theme.PANEL)
-    image.blit(pygame.transform.smoothscale(view, (width, height)), (0, 0))
     lines = [
         (theme.font(size).render(text, True, ink), gap) for text, size, ink, gap in PREVIEW_TEXT
     ]

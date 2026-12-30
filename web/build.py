@@ -2,13 +2,14 @@ r"""Arma la demo web con pygbag: junta solo lo que corre en el navegador y lo em
 
 pygbag empaqueta la carpeta entera donde está main.py. La del proyecto tiene tests, GIFs y
 documentos que el navegador no usa (y que harían más lenta la descarga), así que primero se
-arma una carpeta aparte con lo justo: el paquete `autos` (con su fuente), `train.py` (la
-clase Train), el campeón que muestra el camino y `web/main.py`. pygbag la convierte en una
-página con la carrera sola, sin una palabra de qué es. Por eso va adentro de otra, `web/page/`,
-que la presenta: qué es, quién la hizo, el código y los botones para el celular.
+arma una carpeta aparte con lo justo: el paquete `autos` (con su fuente), `train.py` (la clase
+Train), el campeón que muestra el camino, el cuaderno del entrenamiento (tape.py y training.json) y
+`web/main.py`. pygbag la convierte en una página con la pista sola, sin una palabra de qué es. Por eso
+va adentro de otra, `web/page/`, que la presenta: qué es, quién la hizo, las generaciones para elegir,
+la red del que va primero y los botones.
 
 Queda todo en `build/site/`, que se sube tal cual a cualquier hosting estático:
-    index.html, page.css, page.js, la fuente y preview.png   la página (web/page/)
+    index.html, page.css, page.js, training.json, las fuentes y preview.png   la página (web/page/)
     play/                                                    la carrera (lo que arma pygbag)
 
 Correr desde la carpeta del repo, con el entorno .venv activado:
@@ -34,6 +35,7 @@ TITLE = "Neuroevolution cars"
 PACE_BRAIN = PROJECT / "champions" / "parque-gen17.npz"  # el auto ya entrenado (ver main.py)
 PREVIEW = PROJECT / "docs" / "media" / "preview.png"  # la imagen al compartir el link
 FONT = PROJECT / "autos" / "fonts" / "Barlow-Medium.ttf"
+BESIDE = [PROJECT / "web" / "main.py", PROJECT / "web" / "tape.py", PAGE / "training.json"]
 PORT = 8000
 
 
@@ -64,8 +66,9 @@ def stage(into: Path = APP) -> list[str]:
         (into / relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, into / relative)
         copied.append(relative.as_posix())
-    shutil.copy2(PROJECT / "web" / "main.py", into / "main.py")
-    copied.append("main.py")
+    for source in BESIDE:  # van sueltos, al lado de autos/
+        shutil.copy2(source, into / source.name)
+        copied.append(source.name)
     return sorted(copied)
 
 
@@ -81,7 +84,9 @@ def assemble(play: Path, site: Path = SITE) -> list[str]:
             raise ValueError(f"{site} no es una demo armada: no la vacío")
         shutil.rmtree(site)
     shutil.copytree(PAGE, site)
-    shutil.copy2(FONT, site / FONT.name)
+    # Barlow viaja con autos/: acá se le suma a la página, con su licencia al lado.
+    shutil.copy2(FONT, site / "fonts" / FONT.name)
+    shutil.copy2(FONT.with_name("OFL.txt"), site / "fonts" / "Barlow-OFL.txt")
     shutil.copy2(PREVIEW, site / PREVIEW.name)
     shutil.copytree(play, site / "play")
     return sorted(p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file())
